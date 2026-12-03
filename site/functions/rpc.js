@@ -10,16 +10,20 @@ const ALLOWED = new Set([
 ]);
 
 let UPSTREAM_KEYED = "";
+// the login wallet may call this from its own frame, so answer cross-origin requests too (abuse is held back by the
+// method allowlist here and a Cloudflare rate-limit rule on /rpc, not by CORS)
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type", "access-control-max-age": "600" };
+const JSON_HEADERS = { "content-type": "application/json", "cache-control": "no-store", ...CORS };
 
 export async function onRequestPost({ request, env }) {
   UPSTREAM_KEYED = env && env.RPC_URL ? env.RPC_URL : "";  // optional private RPC (secret), set in Cloudflare Pages settings
   const body = await request.text();
-  if (body.length > 256 * 1024) return new Response("request too large", { status: 413 });
+  if (body.length > 256 * 1024) return new Response("request too large", { status: 413, headers: CORS });
   let msg;
-  try { msg = JSON.parse(body); } catch { return new Response("bad json", { status: 400 }); }
+  try { msg = JSON.parse(body); } catch { return new Response("bad json", { status: 400, headers: CORS }); }
   const list = Array.isArray(msg) ? msg : [msg];
   if (list.length === 0 || list.length > 200 || !list.every(m => m && ALLOWED.has(m.method))) {
-    return new Response("method not allowed", { status: 403 });
+    return new Response("method not allowed", { status: 403, headers: CORS });
   }
   const upstream = UPSTREAM_KEYED || UPSTREAM;
   const send = async (payload) => {
@@ -33,7 +37,7 @@ export async function onRequestPost({ request, env }) {
   };
   if (!Array.isArray(msg)) {
     const r = await send(msg);
-    return new Response(r.body, { status: r.status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+    return new Response(r.body, { status: r.status, headers: JSON_HEADERS });
   }
   // the keyed plan takes at most 3 calls per batch: split, send a few at a time, put the answers back together
   const CHUNK = UPSTREAM_KEYED ? 3 : 200, PARALLEL = 6;
@@ -48,13 +52,17 @@ export async function onRequestPost({ request, env }) {
     }));
     res.forEach(a => out.push(...a));
   }
-  return new Response(JSON.stringify(out), { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  return new Response(JSON.stringify(out), { status: 200, headers: JSON_HEADERS });
 }
 
 function _unused(r) {
-  return new Response(r.body, { status: r.status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  return new Response(r.body, { status: r.status, headers: JSON_HEADERS });
+}
+
+export function onRequestOptions() {
+  return new Response(null, { status: 204, headers: CORS });
 }
 
 export function onRequest() {
-  return new Response("POST only", { status: 405 });
+  return new Response("POST only", { status: 405, headers: CORS });
 }
