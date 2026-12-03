@@ -2,7 +2,7 @@
 // Subscribe once (webcal://sorrywereclosed.xyz/calendar.ics) and the event follows the bell.
 // Apple Calendar and Outlook refresh it often; Google Calendar refreshes subscriptions slowly (hours),
 // so the site also offers a one-off Google link for the opening that is already drawn.
-// ?download=1 serves the same file as an attachment (one-off import).
+// ?download=1 serves the same file as an attachment (one-off import). Other query strings share the cached answer.
 const PUBLIC = "https://rpc.mainnet.chain.robinhood.com";
 const HOOK = "0xF08C33803d7718B5a578F8AC4383aEd9E348e880";
 const SEL = { nextOpen: "0xfd6bacbe", sessionEnd: "0x6ca9ec47", sessionNumber: "0x10c7868f", marketStatus: "0xe0e081d7" };
@@ -67,15 +67,27 @@ function build(c) {
   }).join("\r\n") + "\r\n";
 }
 
-export async function onRequestGet({ request, env }) {
-  let c = null;
-  try { c = await readChain(env); } catch (e) { /* serve an empty calendar rather than an error */ }
-  const dl = new URL(request.url).searchParams.has("download");
-  return new Response(build(c), {
+export async function onRequestGet({ request, env, waitUntil }) {
+  const url = new URL(request.url);
+  const dl = url.searchParams.has("download");
+  // one chain read per minute at most, whatever the traffic: the answer is cached at the edge
+  const cache = caches.default;
+  const key = new Request(`${url.origin}/calendar.ics?v=1${dl ? "&download=1" : ""}`);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  let c;
+  try { c = await readChain(env); }
+  catch (e) {
+    // a calendar app that gets an error keeps its last copy; an empty file would delete the event
+    return new Response("chain unreachable, try again shortly", { status: 503, headers: { "retry-after": "120", "cache-control": "no-store" } });
+  }
+  const res = new Response(build(c), {
     headers: {
       "content-type": "text/calendar; charset=utf-8",
-      "cache-control": "public, max-age=120",
+      "cache-control": "public, max-age=60",
       ...(dl ? { "content-disposition": 'attachment; filename="closed-next-opening.ics"' } : {}),
     },
   });
+  waitUntil(cache.put(key, res.clone()));
+  return res;
 }
