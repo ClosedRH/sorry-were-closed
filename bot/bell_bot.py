@@ -110,9 +110,8 @@ def save_state(s):
 
 def fmt(ts):
     d = dt.datetime.fromtimestamp(ts, dt.timezone.utc)
-    kst = d.astimezone(ZoneInfo("Asia/Seoul"))
     et = d.astimezone(ZoneInfo("America/New_York"))
-    return f"{d:%a %H:%M} UTC · {kst:%H:%M} KST · {et:%H:%M} New York"
+    return f"{d:%a %H:%M} UTC · {et:%H:%M} New York"
 
 
 X_DAILY_CAP = 6
