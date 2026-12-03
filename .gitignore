@@ -1,0 +1,15 @@
+node_modules/
+contracts/cache/
+contracts/artifacts/
+contracts/out/
+privy-bridge/node_modules/
+privy-bridge/dist/
+site/privy-bridge.js
+__pycache__/
+*.env
+.env*
+x.env
+x_tokens.json
+key.hex
+state.json
+bot/config.json

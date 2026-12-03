@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorry We're Closed</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:image" content="https://sorrywereclosed.xyz/closed-logo-576.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Instrument+Serif&family=Caveat+Brush&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a shop that opens one random hour a day, told as a risograph zine
+   IDEA (UXKIN reference: Sackville & Co.) a two-plate riso spread: cobalt ink on cream paper, peach and marigold as extra plates
+   PICTURE the shopfront drawn in cobalt hatching; when open, the marigold plate floods the windows and the sign flips
+   COLOUR cream paper #f3f4ee, cobalt #245dc5, press black #231f20, fire red #f04736, marigold #feee71, peach #ffc6a6
+   TYPE Instrument Sans 400 (single weight, tight display leading), Instrument Serif for section openers, Caveat Brush for the hand-lettered sign
+   LAYOUT laptop: editorial spread, drawing left, masthead countdown right; phone: drawing, then the column */
+:root{color-scheme:light;--paper:#f3f4ee;--paper2:#e9eadf;--ink:#231f20;--sub:#5b5657;--cobalt:#245dc5;--red:#f04736;--gold:#feee71;--peach:#ffc6a6;--rule:#231f20}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.demo{background:var(--gold);text-align:center;font-size:14px;padding:8px 16px;border-bottom:1px solid var(--rule)}
+.demo button{margin-left:8px;min-height:34px;border-radius:50px;border:1.5px solid var(--ink);background:transparent;font:500 13px "Instrument Sans",sans-serif;padding:0 14px;cursor:pointer}
+
+/* top bar */
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;padding:16px max(5vw,16px);border-bottom:1px solid var(--rule)}
+.mark{display:inline-flex;align-items:center;gap:12px;font:400 26px/1 "Instrument Serif",Georgia,serif;color:var(--cobalt);text-decoration:none}
+.mark img{width:48px;height:48px;border-radius:50%;flex:none;border:1.5px solid var(--ink)}
+.top{align-items:center}
+.top nav{display:flex;flex-wrap:wrap;gap:0 22px}
+.top nav a{text-decoration:none;padding:8px 0;font-size:16px}
+.top nav a:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* hero spread */
+.spread{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.art{position:relative;border-right:1px solid var(--rule);background:var(--paper);overflow:hidden;min-height:560px}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.art{background:#1f2a4d}
+.art .shop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;image-rendering:pixelated}
+.art .shop.open{opacity:0;transition:opacity .9s}
+.lit .shop.open{opacity:1}
+.glass{fill:var(--paper);transition:fill .8s}
+.lit .glass{fill:var(--gold)}
+.lamp{fill:none;stroke:var(--cobalt)}
+.lit .glow{opacity:1}
+.glow{opacity:0;transition:opacity .8s}
+.hang{position:absolute;left:50%;top:41%;width:min(44%,250px);transform:translateX(-50%);perspective:800px}
+.flip{position:relative;aspect-ratio:5/3;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.45,1.6,.4,1)}
+.lit .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;background:var(--paper);border:2.5px solid var(--red);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--red);padding:4px}
+.face.back{transform:rotateY(180deg);border-color:var(--cobalt);color:var(--cobalt)}
+.face b{font:400 clamp(24px,2.6vw,36px)/1 "Caveat Brush",cursive}
+.face span{font:500 clamp(15px,1.6vw,21px)/1.05 "Instrument Sans",sans-serif;letter-spacing:.02em}
+.col{display:flex;flex-direction:column;justify-content:center;gap:22px;padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.q{margin:0;font-size:16px;color:var(--cobalt)}
+h1{margin:0;font:400 clamp(52px,7.4vw,104px)/.86 "Instrument Sans",sans-serif;letter-spacing:-.035em;text-wrap:balance}
+.count{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:14px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center}
+.clock{width:76px;height:76px;grid-row:span 3}
+.count h3{margin:0;font:400 15px "Instrument Sans",sans-serif;color:var(--sub)}
+.big{font:400 clamp(44px,5.4vw,72px)/.95 "Instrument Sans",sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--cobalt)}
+.count p{margin:0;font-size:15px;color:var(--sub)}
+.meter{grid-column:1/-1;height:8px;border:1px solid var(--rule);border-radius:8px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--cobalt);width:0}
+.lede{margin:0;max-width:30em;font-size:18px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+.oval{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 34px;border-radius:81px;border:1.75px solid var(--cobalt);background:transparent;color:var(--cobalt);font:400 21px/1 "Instrument Sans",sans-serif;text-decoration:none;cursor:pointer}
+.oval:hover{background:var(--cobalt);color:var(--paper)}
+.oval.red{border-color:var(--red);color:var(--red)}.oval.red:hover{background:var(--red);color:var(--paper)}
+.oval:focus-visible,.link:focus-visible,.copy:focus-visible,select:focus-visible,.demo button:focus-visible{outline:2.5px solid var(--red);outline-offset:3px}
+.link{background:none;border:0;padding:8px 0;font:400 18px "Instrument Sans",sans-serif;color:var(--cobalt);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.note{margin:0;font-size:15px;color:var(--sub)}
+
+/* sections */
+.opener{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px 48px;align-items:end;margin-bottom:36px}
+h2{margin:0;font:400 clamp(44px,6vw,84px)/.9 "Instrument Serif",Georgia,serif;letter-spacing:-.01em}
+.opener p{margin:0;color:var(--sub);max-width:36em}
+.table{border-top:1px solid var(--rule)}
+.tr{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:12px 24px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.tr .n{color:var(--sub)}
+.tr .when{font-size:clamp(22px,2.6vw,32px);line-height:1.05}
+.tr .t{white-space:nowrap;color:var(--sub)}
+.tr.next .when{color:var(--cobalt)}
+.tr.next .n{color:var(--cobalt)}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule)}
+.rule{padding:22px 24px 26px 0;border-bottom:1px solid var(--rule)}
+.rule:not(:nth-child(3n)){border-right:1px solid var(--rule);margin-right:24px}
+.rule .k{display:block;font:400 clamp(40px,4.6vw,64px)/.9 "Instrument Sans",sans-serif;letter-spacing:-.03em;color:var(--cobalt);margin-bottom:14px}
+.rule h3{margin:0 0 6px;font:500 19px "Instrument Sans",sans-serif}
+.rule p{margin:0;color:var(--sub);font-size:16px}
+.plate{background:var(--peach)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--rule)}
+.how2{margin:4px 0 0;padding-left:1.3em;display:grid;gap:4px;font-size:15.5px}
+.terms{margin:4px 0 0;display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:6px 12px;font-size:15px}
+.terms dt{color:var(--sub)}.terms dd{margin:0}
+.act{display:flex;flex-direction:column;gap:10px;padding:22px 22px 26px 0}
+.act{border-bottom:1px solid var(--rule)}
+.act:nth-child(odd){border-right:1px solid var(--rule);margin-right:28px;padding-right:28px}
+.act h3{margin:0;font:500 19px "Instrument Sans",sans-serif}
+.act .fig{font:400 clamp(30px,3vw,42px)/1 "Instrument Sans",sans-serif;letter-spacing:-.02em;color:var(--cobalt);font-variant-numeric:tabular-nums}
+.act p{margin:0;color:var(--ink);font-size:16px}
+.act .row{margin-top:auto;padding-top:8px;gap:10px}
+.act small{color:var(--sub);font-size:13px}
+.act .oval{min-height:48px;font-size:17px;padding:0 24px}
+select{min-height:48px;font:400 16px "Instrument Sans",sans-serif;border:1.5px solid var(--ink);border-radius:50px;padding:0 14px;background:transparent;color:var(--ink)}
+.actmsg{min-height:1.5em;font-size:15px;color:var(--cobalt);margin:18px 0 0}
+.feewrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px 56px;align-items:start}
+.fee{display:grid;gap:10px}
+.fee div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4em;gap:14px;align-items:center;font-variant-numeric:tabular-nums}
+.fee b{display:block;height:22px;background:repeating-linear-gradient(135deg,var(--cobalt) 0 2px,transparent 2px 6px);border:1.5px solid var(--cobalt)}
+.fee span:last-child{text-align:right}
+.size{border:1.5px solid var(--red);padding:18px 20px}
+.size h3{margin:0 0 6px;font:500 19px "Instrument Sans",sans-serif}
+.size p{margin:0 0 10px;color:var(--sub);font-size:16px}
+.size table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:16px}
+.size td,.size th{padding:7px 0;border-top:1px solid var(--rule);text-align:left;font-weight:400}
+.size th{color:var(--sub)}
+.size td:last-child,.size th:last-child{text-align:right}
+.ca{background:var(--cobalt);color:var(--paper)}
+.ca h2{color:var(--paper)}
+.ca .opener p{color:#dfe6f7}
+.addrs{border-top:1px solid var(--paper)}
+.addr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px 24px;align-items:center;padding:16px 0;border-bottom:1px solid var(--paper)}
+.addr code{font:15px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.copy{min-height:44px;padding:0 20px;border-radius:50px;border:1.5px solid var(--paper);background:transparent;color:var(--paper);font:400 15px "Instrument Sans",sans-serif;cursor:pointer}
+.copy:hover{background:var(--paper);color:var(--cobalt)}
+footer{padding:28px max(5vw,16px);font-size:15px;color:var(--sub);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+/* pages */
+.top nav a[aria-current="page"]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;color:var(--cobalt)}
+.what{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule)}
+.what a{display:flex;flex-direction:column;gap:6px;padding:20px 22px 24px 0;text-decoration:none;border-bottom:1px solid var(--rule)}
+.what a:not(:nth-child(3n)){border-right:1px solid var(--rule);margin-right:22px}
+.what a:hover h3{text-decoration:underline;text-underline-offset:4px}
+.what h3{margin:0;font:500 19px "Instrument Sans",sans-serif;color:var(--cobalt)}
+.what p{margin:0;color:var(--sub);font-size:16px}
+.what .go{margin-top:auto;font-size:15px;color:var(--ink)}
+.deednote{margin:-6px 0 22px;color:var(--sub);max-width:52em}
+@media(max-width:980px){.what{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.what a:not(:nth-child(3n)){border-right:0;margin-right:0}.what a:nth-child(odd){border-right:1px solid var(--rule);margin-right:22px}}
+@media(max-width:600px){.what{grid-template-columns:minmax(0,1fr)}.what a{border-right:0!important;margin-right:0!important}}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 36px;border-top:1px solid var(--rule);padding-top:22px;margin-bottom:40px}
+.why h3{margin:0 0 6px;font:500 19px "Instrument Sans",sans-serif}
+.why p{margin:0;color:var(--sub);font-size:16px}
+@media(max-width:980px){.why{grid-template-columns:minmax(0,1fr)}}
+/* account */
+.acctwrap{position:relative;display:flex;align-items:center;gap:14px}
+.acct{white-space:nowrap;min-height:44px;padding:0 20px;border-radius:50px;border:1.5px solid var(--cobalt);background:var(--cobalt);color:var(--paper);font:400 16px "Instrument Sans",sans-serif;cursor:pointer;font-variant-numeric:tabular-nums}
+.acct.on{background:transparent;color:var(--cobalt)}
+.acct:focus-visible,.tab:focus-visible,.cell button:focus-visible,input:focus-visible{outline:2.5px solid var(--red);outline-offset:3px}
+.panel{position:absolute;right:0;top:calc(100% + 10px);z-index:20;width:min(340px,90vw);background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;padding:18px;display:grid;gap:10px;box-shadow:6px 6px 0 var(--cobalt)}
+.panel code{font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.panel p{margin:0;font-size:14px;color:var(--sub)}
+.panel .bal{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;border-top:1px solid var(--rule);padding-top:8px}
+.panel .row{gap:8px}
+.mini{min-height:40px;padding:0 16px;border-radius:50px;border:1.5px solid var(--ink);background:transparent;font:400 15px "Instrument Sans",sans-serif;cursor:pointer;color:var(--ink)}
+.mini:hover{background:var(--ink);color:var(--paper)}
+/* register */
+.reg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px 56px;align-items:start}
+.till{border:1.75px solid var(--ink);border-radius:18px;padding:clamp(18px,3vw,30px);display:grid;gap:16px;background:var(--paper)}
+.tabs{display:flex;gap:8px}
+.tab{min-height:44px;padding:0 24px;border-radius:50px;border:1.5px solid var(--cobalt);background:transparent;color:var(--cobalt);font:400 17px "Instrument Sans",sans-serif;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--cobalt);color:var(--paper)}
+.amt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-bottom:1.75px solid var(--ink)}
+.amt input{border:0;background:transparent;font:400 clamp(36px,4.4vw,56px)/1.1 "Instrument Sans",sans-serif;letter-spacing:-.02em;color:var(--ink);width:100%;padding:6px 0;font-variant-numeric:tabular-nums}
+.amt span{font-size:20px;color:var(--sub)}
+.lines{display:grid;gap:6px;font-variant-numeric:tabular-nums}
+.lines div{display:flex;justify-content:space-between;gap:16px;font-size:16px}
+.lines div span:first-child{color:var(--sub)}
+.lines .feebig{font-size:22px}
+.lines .feebig b{font-weight:400;color:var(--cobalt)}
+.lines .feebig.hot b{color:var(--red)}
+.till .oval{width:100%}
+.oval.hot{border-color:var(--red);color:var(--red)}
+.oval[disabled]{opacity:.45;cursor:not-allowed}
+.how{display:grid;gap:18px;margin:0;padding:0;list-style:none}
+.how li{border-top:1px solid var(--rule);padding-top:12px}
+.how h3{margin:0 0 4px;font:500 19px "Instrument Sans",sans-serif}
+.how p{margin:0;color:var(--sub);font-size:16px}
+.msg{min-height:1.5em;margin:0;font-size:15px;color:var(--cobalt)}
+/* door note */
+.doornote{position:absolute;left:6%;bottom:5%;max-width:min(42%,230px);background:var(--gold);border:1.5px solid var(--ink);padding:12px 14px 10px;transform:rotate(-3deg);box-shadow:3px 3px 0 var(--ink);font:400 clamp(18px,1.8vw,24px)/1.15 "Caveat Brush",cursive;color:var(--ink);overflow-wrap:anywhere;z-index:2}
+.doornote small{display:block;margin-top:6px;font:400 12px "Instrument Sans",sans-serif;color:var(--sub)}
+.doornote:before{content:"";position:absolute;left:50%;top:-10px;width:56px;height:18px;margin-left:-28px;background:rgba(255,198,166,.85);transform:rotate(4deg)}
+.notegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px;align-items:start}
+.field{display:grid;gap:6px}
+.field label{font-size:15px;color:var(--sub)}
+.field input{min-height:52px;border:1.5px solid var(--ink);border-radius:12px;background:transparent;padding:0 14px;font:400 18px "Instrument Sans",sans-serif;color:var(--ink)}
+.notecard{border:1.5px solid var(--ink);background:var(--gold);padding:22px;transform:rotate(-1.5deg);font:400 clamp(26px,3vw,38px)/1.1 "Caveat Brush",cursive;min-height:150px;overflow-wrap:anywhere}
+.notecard small{display:block;margin-top:12px;font:400 14px "Instrument Sans",sans-serif;color:var(--sub)}
+/* deeds */
+.deedtop{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:baseline;margin-bottom:18px}
+.deedtop .fig{font:400 clamp(34px,3.6vw,48px)/1 "Instrument Sans",sans-serif;color:var(--cobalt);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.deedtop span{color:var(--sub)}
+.cells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+.cell{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:12px 12px 14px;display:grid;gap:4px;align-content:start;min-height:132px}
+.cell .h{font:400 clamp(24px,2.4vw,32px)/1 "Instrument Sans",sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cell .o{font-size:13px;color:var(--sub);overflow-wrap:anywhere}
+.cell .e{font-size:14px;font-variant-numeric:tabular-nums}
+.cell.mine{background:var(--gold)}
+.cell.now .h{color:var(--red)}
+.cell button{margin-top:auto;justify-self:start;min-height:36px;padding:0 14px;border-radius:50px;border:1.5px solid var(--cobalt);background:transparent;color:var(--cobalt);font:400 14px "Instrument Sans",sans-serif;cursor:pointer}
+.cell button:hover{background:var(--cobalt);color:var(--paper)}
+
+@media(max-width:980px){.spread{grid-template-columns:minmax(0,1fr)}.art{border-right:0;border-bottom:1px solid var(--rule);min-height:460px}.rules{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rule:not(:nth-child(3n)){border-right:0;margin-right:0}.rule:nth-child(odd){border-right:1px solid var(--rule);margin-right:24px}.acts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.act:nth-child(2){border-right:0;margin-right:0}.act:nth-child(n+3){border-top:1px solid var(--rule)}.feewrap{grid-template-columns:minmax(0,1fr)}.opener{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:980px){.reg,.notegrid{grid-template-columns:minmax(0,1fr)}.cells{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.cells{grid-template-columns:repeat(3,minmax(0,1fr))}.cell{min-height:118px}.doornote{max-width:60%}.art{min-height:380px}.rules,.acts{grid-template-columns:minmax(0,1fr)}.rule,.act{border-right:0!important;margin-right:0!important;padding-right:0}.act{border-top:1px solid var(--rule)}.tr{grid-template-columns:3.6em minmax(0,1fr)}.tr .t{grid-column:2}.addr{grid-template-columns:minmax(0,1fr)}.fee div{grid-template-columns:5.6em minmax(0,1fr) 3.6em}.hang{width:52%}}
+@media(prefers-reduced-motion:reduce){.flip,.glass,.glow,.art .shop.open{transition:none}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>Preview with sample times: the contract isn't deployed yet. <button id="demoFlip" type="button">Turn the lights on</button></div>
+
+<header class="top">
+  <a class="mark" href="#shop"><img src="closed-logo-576.png" alt="" width="48" height="48">Sorry We're Closed</a>
+  <div class="acctwrap">
+    <nav aria-label="Pages"><a href="#shop" data-nav="shop">Shop</a><a href="#play" data-nav="play">Play</a><a href="#deeds" data-nav="deeds">Deeds</a><a href="#info" data-nav="info">Info</a></nav>
+    <button class="acct" id="loginBtn" type="button" aria-expanded="false" aria-controls="acctPanel">Log in</button>
+    <div class="panel" id="acctPanel" hidden>
+      <p>Your wallet on Robinhood Chain</p>
+      <code id="acctAddr"></code>
+      <div class="bal"><span>ETH</span><span id="balEth">0</span></div>
+      <div class="bal"><span>$CLOSED</span><span id="balTok">0</span></div>
+      <p id="fundNote">To start, send a little ETH on Robinhood Chain to this address.</p>
+      <div class="row"><button class="mini" type="button" id="copyAddr">Copy address</button><button class="mini" type="button" id="exportBtn" hidden>Export key</button><button class="mini" type="button" id="logoutBtn">Log out</button></div>
+    </div>
+  </div>
+</header>
+
+<section class="spread" id="front" data-tab="shop">
+  <div class="art">
+    <img class="shop" src="shop-closed.png?v=2" alt="The $CLOSED corner shop at dusk, lights off" width="1024" height="1024">
+    <img class="shop open" src="shop-open.png?v=2" alt="The $CLOSED corner shop with its lights on" width="1024" height="1024">
+    <div class="doornote" id="doorNote" hidden><span id="doorText"></span><small id="doorBy"></small></div>
+  </div>
+  <div class="col">
+    <p class="q" id="q">Is the shop open?</p>
+    <h1 id="headline">Sorry, we're closed.</h1>
+    <div class="count" aria-live="polite">
+      <svg class="clock" id="clock" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="#f3f4ee" stroke="#245dc5" stroke-width="3"/>
+        <g id="ticks"></g>
+        <line id="hHand" x1="50" y1="50" x2="50" y2="28" stroke="#231f20" stroke-width="5" stroke-linecap="round"/>
+        <line id="mHand" x1="50" y1="50" x2="50" y2="16" stroke="#f04736" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="50" cy="50" r="4" fill="#231f20"/>
+      </svg>
+      <h3 id="plHead">We'll be back in</h3>
+      <div class="big" id="plBig">--:--:--</div>
+      <p id="plSub">Checking the schedule…</p>
+      <div class="meter" id="meter" hidden><i id="meterBar"></i></div>
+    </div>
+    <p class="lede">$CLOSED trades for one hour a day. The hour is drawn at random 12 to 24 hours ahead, so anyone can set an alarm, and never further out. The rest of the day the door stays locked.</p>
+    <div class="row">
+      <a class="oval" id="buyBtn" href="#register">Buy $CLOSED</a>
+      <button class="oval red" id="bellBtn" type="button" hidden>Ring the bell</button>
+      <a class="link" href="#rules">House rules</a>
+    </div>
+    <p class="note" id="bellNote" hidden>The shop just closed. Anyone can ring the bell to draw the next opening time.</p>
+  </div>
+</section>
+
+<section class="band" id="register" data-tab="shop"><div class="wrap">
+  <div class="opener"><h2>The register</h2><p>Buy and sell right here, straight from the pool. Same pool and price as Uniswap; the fee shown is the pool fee at this second.</p></div>
+  <div class="reg">
+    <form class="till" id="till" novalidate>
+      <div class="tabs" role="group" aria-label="Buy or sell"><button class="tab" type="button" id="tabBuy" aria-pressed="true">Buy</button><button class="tab" type="button" id="tabSell" aria-pressed="false">Sell</button></div>
+      <label class="sr" for="amtIn">Amount</label>
+      <div class="amt"><input id="amtIn" inputmode="decimal" autocomplete="off" placeholder="0.05" value="0.05"><span id="amtUnit">ETH</span></div>
+      <div class="lines">
+        <div class="feebig" id="feeLine"><span>Pool fee right now</span><b id="feeNow">—</b></div>
+        <div><span>You get about</span><span id="outEst">—</span></div>
+        <div><span>At least (3% slippage)</span><span id="outMin">—</span></div>
+      </div>
+      <button class="oval" type="submit" id="tradeBtn">Buy $CLOSED</button>
+      <p class="msg" id="tradeMsg" aria-live="polite"></p>
+    </form>
+    <ul class="how">
+      <li><h3>No wallet? Log in with email</h3><p>We make you a small wallet just for this shop. Send it a little ETH on Robinhood Chain and you're set. You can export the key any time.</p></li>
+      <li><h3>Watch the fee</h3><p>It's 80% at the bell and 1% two minutes later. Once an opening, without warning, it drops to 0% for a three-minute happy hour.</p></li>
+      <li><h3>Closed means closed</h3><p>Outside the opening hour the register refuses every order, here and on every other app.</p></li>
+      <li><h3>Prefer Uniswap?</h3><p>The pool is a normal Uniswap v4 pool. <a id="uniLink" href="https://app.uniswap.org/swap?chain=robinhood">Open it there</a>.</p></li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" id="whats" data-tab="shop" style="padding-top:0"><div class="wrap">
+  <div class="opener"><h2>What's in the shop</h2><p>$CLOSED is a token that only trades for one random hour a day. Everything below runs on-chain, burns $CLOSED, and works only on Robinhood Chain.</p></div>
+  <div class="what">
+    <a href="#counter"><h3>Buy overtime</h3><p>Burn $CLOSED to keep the shop open five more minutes.</p><span class="go">Play</span></a>
+    <a href="#counter"><h3>Guess the opening</h3><p>Pick the hour of the next opening and split the ETH pot.</p><span class="go">Play</span></a>
+    <a href="#counter"><h3>Ring the bell</h3><p>Draw the next opening time after closing and take a tip.</p><span class="go">Play</span></a>
+    <a href="#counter"><h3>Become a regular</h3><p>Check in at openings in a row for badges that can't be sold.</p><span class="go">Play</span></a>
+    <a href="#door"><h3>Note on the door</h3><p>Burn $CLOSED to tape one line to the shop door.</p><span class="go">Play</span></a>
+    <a href="#deeds"><h3>Hour deeds</h3><p>Own an hour of the clock and earn when the shop opens in it. Anyone can take it from you.</p><span class="go">Deeds</span></a>
+  </div>
+</div></section>
+
+<section class="band" id="hours" data-tab="info"><div class="wrap">
+  <div class="opener"><h2>Store hours</h2><p>One opening is known at a time. The list keeps the last few, so you can see the hour wander around the clock.</p></div>
+  <div class="table" id="hoursList"></div>
+</div></section>
+
+<section class="band" id="rules" data-tab="info"><div class="wrap">
+  <div class="opener"><h2>House rules</h2><p>Everything here is fixed in the contracts. Nobody, the creator included, can change the hours, the fees or the lock.</p></div>
+  <div class="rules">
+    <div class="rule"><span class="k">1 hour</span><h3>Open once a day</h3><p>Swaps only work for 60 minutes. Outside that hour every buy and sell is refused. Wallet transfers and adding liquidity work at any time.</p></div>
+    <div class="rule"><span class="k">12–24 h</span><h3>Posted a day ahead at most</h3><p>When the shop closes, the next opening is drawn on-chain for 12 to 24 hours later. Over the days every hour comes up, so Asia wins some days and America others.</p></div>
+    <div class="rule"><span class="k">80%</span><h3>Doorbusters pay holders</h3><p>The pool fee opens at 80% and falls to 1% within two minutes, fastest at the start. Every cent of it buys back and burns $CLOSED.</p></div>
+    <div class="rule"><span class="k">Locked</span><h3>Liquidity can't leave</h3><p>All 1,000,000,000 $CLOSED went into the pool at launch and the position sits in a locker with no withdraw function. The team holds no tokens.</p></div>
+    <div class="rule"><span class="k">40%</span><h3>Fees buy back and burn</h3><p>40% of every pool fee buys $CLOSED back and burns it, at random times in small slices with no pool fee. 30% goes to the creator, 20% to bell tips and the guessing pot, 10% to the hour deed.</p></div>
+    <div class="rule"><span class="k">3 min</span><h3>Surprise happy hour</h3><p>Once per opening, somewhere between minute 10 and 50, the fee drops to 0% for three minutes. Nobody knows when: it is drawn on-chain at the moment it starts.</p></div>
+  </div>
+</div></section>
+
+<section class="band plate" id="counter" data-tab="play"><div class="wrap">
+  <div class="opener"><h2>At the counter</h2><p>Four games run by the shop's contracts. Each one burns $CLOSED or pays out ETH from pool fees, and nobody, the creator included, can change the rules. Log in at the top right to play.</p></div>
+  <div class="acts">
+    <div class="act">
+      <h3>Buy overtime</h3><span class="fig" id="otCost">5,000,000</span>
+      <p>Keep the shop open longer. Burn $CLOSED and the closing time moves back five minutes for everyone.</p>
+      <ol class="how2"><li>Wait until the shop is open.</li><li>Press Burn for overtime and confirm.</li><li>The countdown jumps forward five minutes.</li></ol>
+      <dl class="terms"><dt>Cost</dt><dd>5M $CLOSED for the first five minutes, doubling each time (5M, 10M, 20M…), burned for good.</dd><dt>Limit</dt><dd>Six extensions per opening, so at most 30 extra minutes.</dd><dt>When</dt><dd>Only while the shop is open.</dd></dl>
+      <div class="row"><button class="oval" type="button" id="otBtn">Burn for overtime</button></div><small id="otNote">The number above is the price of the next extension.</small>
+    </div>
+    <div class="act">
+      <h3>Guess the next opening</h3><span class="fig" id="gamePot">0.04 ETH</span>
+      <p>Bet on which hour the shop opens next. Right answers split the pot.</p>
+      <ol class="how2"><li>While the shop is open, pick an hour from 00:00 to 23:00 UTC.</li><li>After closing, the bell draws the next opening.</li><li>If it opens in your hour, press Claim to collect your share.</li></ol>
+      <dl class="terms"><dt>Cost</dt><dd>100,000 $CLOSED per guess, burned. One guess per wallet per opening.</dd><dt>Prize</dt><dd>The whole pot above, split evenly among everyone who picked the right hour. If nobody does, it rolls over.</dd><dt>Example</dt><dd>Pot 0.04 ETH, two winners: 0.02 ETH each.</dd></dl>
+      <div class="row"><label for="guessHour" class="sr">Hour (UTC)</label><select id="guessHour"></select><button class="oval" type="button" id="guessBtn">Guess</button><button class="link" type="button" id="claimGameBtn">Claim winnings</button></div><small>The pot grows from 15% of regular pool fees, more while some hour deeds have no owner.</small>
+    </div>
+    <div class="act">
+      <h3>Ring the bell</h3><span class="fig" id="tipAmt">0.0002 ETH</span>
+      <p>After closing, somebody has to ring the bell to draw the next opening time. Whoever does it gets a tip.</p>
+      <ol class="how2"><li>When the shop closes, press Ring the bell.</li><li>Confirm twice: the first press locks in a future block, the second draws the time from it, about half a minute later.</li><li>The tip arrives with the second press.</li></ol>
+      <dl class="terms"><dt>Cost</dt><dd>Gas only.</dd><dt>Reward</dt><dd>Up to 0.0002 ETH from the tip jar, which gets 5% of regular pool fees and more while some hour deeds have no owner.</dd><dt>Note</dt><dd>Our bot rings within seconds, so you'll mostly win this if it's asleep.</dd></dl>
+      <div class="row"><button class="oval" type="button" id="ringBtn2">Ring the bell</button></div><small id="tipNote">Tip jar: 0.0137 ETH</small>
+    </div>
+    <div class="act">
+      <h3>Become a regular</h3><span class="fig">3 · 7 · 30</span>
+      <p>Show up at openings in a row and earn badges that stay in your wallet for good.</p>
+      <ol class="how2"><li>Hold at least 1,000,000 $CLOSED.</li><li>Press Check in once during each opening.</li><li>Keep the streak going without missing an opening.</li></ol>
+      <dl class="terms"><dt>Badges</dt><dd>3 in a row: Regular. 7: VIP. 30: Honorary Clerk. Missing one resets the streak; badges you earned stay.</dd><dt>Cost</dt><dd>Gas only. Nothing is burned.</dd><dt>Note</dt><dd>Badges can't be sold or sent. They're souvenirs, not rewards.</dd></dl>
+      <div class="row"><button class="oval" type="button" id="checkBtn">Check in</button></div><small>Only while the shop is open.</small>
+    </div>
+  </div>
+  <p class="actmsg" id="actMsg" aria-live="polite"></p>
+</div></section>
+
+<section class="band" id="door" data-tab="play"><div class="wrap">
+  <div class="opener"><h2>On the door</h2><p>One line taped to the shop door for everyone to read. Burn $CLOSED to put up yours; burn more than the current note to replace it. The door is wiped clean when the next opening is drawn.</p></div>
+  <dl class="terms" style="margin:-12px 0 26px;max-width:46em"><dt>Cost</dt><dd>At least 100,000 $CLOSED, burned. To replace a note, burn more than it did.</dd><dt>Length</dt><dd>Up to 100 characters (an emoji counts as several). Shown as plain text on the shop window.</dd><dt>When</dt><dd>Any time. Each note belongs to one opening.</dd></dl>
+  <div class="notegrid">
+    <form class="till" id="noteForm" novalidate>
+      <div class="field"><label for="noteText">Your note, up to 100 characters</label><input id="noteText" maxlength="100" autocomplete="off" placeholder="back in 5 min"></div>
+      <div class="field"><label for="noteBurn">$CLOSED to burn</label><input id="noteBurn" inputmode="numeric" autocomplete="off" value="100000"></div>
+      <button class="oval" type="submit" id="noteBtn">Tape it to the door</button>
+      <p class="msg" id="noteMsg" aria-live="polite"></p>
+    </form>
+    <div><div class="notecard" id="noteCard">The door is bare.<small>Be the first this opening.</small></div></div>
+  </div>
+</div></section>
+
+<section class="band plate" id="deeds" data-tab="deeds"><div class="wrap">
+  <div class="opener"><h2>Hour deeds</h2><p>Twenty-four deeds, one for each UTC hour. When the shop opens in your hour, you earn 10% of that opening's regular pool fees. Anyone can take a deed at any time by burning its price.</p></div>
+  <p class="deednote">A taken deed's next price is 1.2× what was paid, then halves every week, never below 500,000 $CLOSED. For 24 hours after a deed changes hands its share goes to the bell tips and guessing pot instead, so taking an hour just before it opens doesn't pay.</p>
+  <div class="deedtop"><span class="fig" id="myOwed">0 ETH</span><span>Your deed earnings, ready to collect.</span><button class="mini" type="button" id="claimBtn" hidden>Collect</button></div>
+  <div class="cells" id="cells"></div>
+  <p class="msg" id="deedMsg" aria-live="polite"></p>
+</div></section>
+
+<section class="band" id="fees" data-tab="info"><div class="wrap">
+  <div class="opener"><h2>After the bell</h2><p>What a swap costs in the first minutes after opening, and why.</p></div>
+  <div class="why">
+    <div><h3>Why start at 80%?</h3><p>The opening time is public, so sniper bots line up to buy in the first block and sell to everyone who arrives a few seconds later. A fee that starts at 80% and falls to 1% over two minutes makes that first-block rush expensive, so people who show up a minute late aren't buying from bots at a markup.</p></div>
+    <div><h3>Where that money goes</h3><p>Every fee paid in the first two minutes goes to holders: the ETH funds buyback and burn, and the $CLOSED is burned on the spot. The creator, the tip jar and the hour deeds get none of it. If bots pay up, holders gain.</p></div>
+    <div><h3>After that</h3><p>From minute two the fee is a flat 1% until closing, split 40% buyback and burn, 30% creator, 20% tips and the guessing pot, 10% hour deeds. Once an opening there's a surprise three-minute happy hour at 0%.</p></div>
+  </div>
+  <div class="feewrap">
+    <div class="fee" id="feeRows"></div>
+    <div class="size">
+      <h3>Big buys in the first five minutes</h3>
+      <p>Nothing is refused. A buy over the size limit adds 10 points of fee for each extra multiple of the limit, up to 80% in total. Sells don't pay this.</p>
+      <table>
+        <thead><tr><th>Buy size</th><th>Extra fee</th></tr></thead>
+        <tbody><tr><td>Up to the limit</td><td>0</td></tr><tr><td>2× the limit</td><td>+10 pts</td></tr><tr><td>3× the limit</td><td>+20 pts</td></tr><tr><td>5× the limit</td><td>+40 pts</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div></section>
+
+<section class="band ca" id="contract" data-tab="info"><div class="wrap">
+  <div class="opener"><h2>Contract</h2><p>Robinhood Chain, Uniswap v4, ETH/CLOSED pool. No owner keys, nothing upgradeable.</p></div>
+  <div class="addrs">
+    <div class="addr"><span>Token: $CLOSED, 1,000,000,000 at launch, no tax, burnable</span><code id="caToken">Not deployed yet</code><button class="copy" type="button" data-copy="caToken">Copy</button></div>
+    <div class="addr"><span>Bell hook: the opening hours live here</span><code id="caHook">Not deployed yet</code><button class="copy" type="button" data-copy="caHook">Copy</button></div>
+    <div class="addr"><span>LP locker: holds the liquidity forever, runs buyback and burn</span><code id="caLocker">Not deployed yet</code><button class="copy" type="button" data-copy="caLocker">Copy</button></div>
+    <div class="addr"><span>Shop: bell tips, the guessing game, regular badges</span><code id="caShop">Not deployed yet</code><button class="copy" type="button" data-copy="caShop">Copy</button></div>
+    <div class="addr"><span>Hour deeds: 24 NFTs that earn from their hour</span><code id="caDeeds">Not deployed yet</code><button class="copy" type="button" data-copy="caDeeds">Copy</button></div>
+    <div class="addr"><span>Door notes: one burned note per opening</span><code id="caNotes">Not deployed yet</code><button class="copy" type="button" data-copy="caNotes">Copy</button></div>
+    <div class="addr"><span>Register: this site's swap contract, holds nothing</span><code id="caRouter">Not deployed yet</code><button class="copy" type="button" data-copy="caRouter">Copy</button></div>
+  </div>
+</div></section>
+
+<footer><span>Sorry We're Closed ($CLOSED). A memecoin with no utility and strict opening hours.</span><span>Not financial advice. It's a door sign.</span></footer>
+
+<script>
+{
+/* ---- set these after deployment ---- */
+const CONFIG={rpc:"https://rpc.mainnet.chain.robinhood.com",hook:"",token:"",locker:"",shop:"",deeds:"",notes:"",router:"",chainId:4663,
+  privyAppId:"cmx73xu3j015p0hl3ww4q6p39",privyBridge:"privy-bridge.js?v=e2916c",uniswap:"https://app.uniswap.org/swap"};
+const SESSION=3600,FEE_DECAY=120,SIZE_WINDOW=300,HAPPY_LEN=180,SLIP=97n;
+const SEL={nextOpen:"0xfd6bacbe",sessionNumber:"0x10c7868f",ringBell:"0xd1df1252",sessionEnd:"0x6ca9ec47",overtimeCost:"0xee07e007",buyOvertime:"0x4c94ff75",tipPot:"0x01646994",gamePot:"0x3f78ae3d",ringAndTip:"0xee097149",guess:"0x4ba4c16b",checkIn:"0x183ff085",approve:"0x095ea7b3",
+  happyStart:"0x379dc7ed",happySession:"0x501e3462",guessOf:"0x71f10824",rounds:"0x8c65c81f",claimedG:"0x120aa877",claimG:"0x379607f5",settle:"0x8df82800",openTimeOf:"0xa660e22c",drawBlock:"0xed7dd932",canReveal:"0xa9842610",quoteFee:"0x1b727722",priceH:"0x26a49e37",ownerOf:"0x6352211e",take:"0x978b7c02",claimAll:"0x4e71d92d",owed:"0xdf18e047",earningFrom:"0x89df8987",current:"0x9fa6a6e3",post:"0x4e6c3c95",minBurn:"0xa47c9a2d",
+  buy:"0xd6febde8",sell:"0xd3c9727c",quoteBuy:"0x4beb394c",quoteSell:"0xa64190c4",balanceOf:"0x70a08231",allowance:"0xdd62ed3e"};
+const BELL_TOPIC="0x0a1f009e26d0671fc183fbffa634fa43275028b10d0cf4c1e82e6c19c94aa9bc";
+const live=!!(CONFIG.rpc&&CONFIG.hook);
+const $=id=>document.getElementById(id);
+const E18=10n**18n;
+const st={nextOpen:0,end:0,session:0,history:[],demoOpen:false,otCost:5e24,tipPot:0.0137,gamePot:0.041,happy:0,
+  note:{text:"",by:"",burned:0n},minBurn:100000n*E18,owed:0n,deeds:[]};
+
+const pad=n=>String(n).padStart(2,"0");
+const hms=s=>{s=Math.max(0,Math.floor(s));return pad(Math.floor(s/3600))+":"+pad(Math.floor(s%3600/60))+":"+pad(s%60)};
+const ms=s=>{s=Math.max(0,Math.floor(s));return pad(Math.floor(s/60))+":"+pad(s%60)};
+const fmtLocal=t=>new Date(t*1000).toLocaleString([], {weekday:"short",hour:"2-digit",minute:"2-digit"});
+const fmtTime=t=>new Date(t*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+const fmtUTC=t=>{const d=new Date(t*1000);return pad(d.getUTCHours())+":"+pad(d.getUTCMinutes())+" UTC"};
+const feeAt=e=>e>=FEE_DECAY?1:1+79*((FEE_DECAY-e)/FEE_DECAY)**2;
+const short=a=>a?a.slice(0,6)+"…"+a.slice(-4):"";
+const tokFmt=w=>Number(w/E18).toLocaleString("en");
+const ethFmt=w=>{const n=Number(w)/1e18;return n===0?"0":n<0.0001?"<0.0001":n.toFixed(n<1?4:3)};
+function toWei(str){str=String(str).trim().replace(/,/g,"");if(!/^\d*\.?\d*$/.test(str)||str===""||str===".")return null;const [i,f=""]=str.split(".");return BigInt(i||"0")*E18+BigInt((f+"0".repeat(18)).slice(0,18))}
+
+/* clock ticks */
+$("ticks").innerHTML=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,r1=i%3?38:34,x1=50+r1*Math.sin(a),y1=50-r1*Math.cos(a),x2=50+42*Math.sin(a),y2=50-42*Math.cos(a);return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#1d1d1d" stroke-width="${i%3?2:3.5}"/>`}).join("");
+function setClock(t){
+  const d=new Date(t*1000),m=d.getMinutes(),h=d.getHours()%12+m/60;
+  $("hHand").setAttribute("transform",`rotate(${h*30} 50 50)`);
+  $("mHand").setAttribute("transform",`rotate(${m*6} 50 50)`);
+}
+
+/* fee rows */
+$("feeRows").innerHTML=[0,15,30,45,60,90,120].map(t=>{const f=feeAt(t);return `<div><span>${t===0?"Opening bell":t<60?t+" seconds":(t/60)+" min"}</span><span><b style="width:${f*1.25}%"></b></span><span>${f.toFixed(1)}%</span></div>`}).join("");
+
+/* chain reads */
+const word=x=>BigInt(x).toString(16).padStart(64,"0");
+const addrWord=a=>a.toLowerCase().replace(/^0x/,"").padStart(64,"0");
+async function rpc(method,params){const r=await fetch(CONFIG.rpc,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});const j=await r.json();if(j.error)throw new Error(j.error.message);return j.result}
+async function rpcBatch(calls){const r=await fetch(CONFIG.rpc,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(calls.map((c,i)=>({jsonrpc:"2.0",id:i,method:"eth_call",params:[c,"latest"]})))});const j=await r.json();const out=[];for(const x of j)out[x.id]=x.error?null:x.result;return out}
+const callAt=(to,data,from)=>rpc("eth_call",[from?{to,data,from}:{to,data},"latest"]);
+const call=data=>callAt(CONFIG.hook,data);
+const num=h=>BigInt(h&&h!=="0x"?h:"0x0");
+function decodeString(hex,wordIndex){const w=i=>hex.slice(2+i*64,2+(i+1)*64);const off=Number(BigInt("0x"+w(wordIndex)))/32;const len=Number(BigInt("0x"+w(off)));const bytes=hex.slice(2+(off+1)*64,2+(off+1)*64+len*2);return new TextDecoder().decode(new Uint8Array(bytes.match(/../g)?.map(b=>parseInt(b,16))||[]))}
+
+async function loadLive(){
+  st.nextOpen=Number(num(await call(SEL.nextOpen)));
+  st.end=Number(num(await call(SEL.sessionEnd)));
+  st.otCost=Number(num(await call(SEL.overtimeCost)));
+  st.happy=Number(num(await call(SEL.happySession)))===Number(num(await call(SEL.sessionNumber)))?Number(num(await call(SEL.happyStart))):0;
+  if(CONFIG.shop){st.tipPot=Number(num(await callAt(CONFIG.shop,SEL.tipPot)))/1e18;st.gamePot=Number(num(await callAt(CONFIG.shop,SEL.gamePot)))/1e18;}
+  st.session=Number(num(await call(SEL.sessionNumber)));
+  if(CONFIG.notes){
+    const r=await callAt(CONFIG.notes,SEL.current);
+    st.note={by:"0x"+r.slice(26,66),burned:num("0x"+r.slice(66,130)),text:decodeString(r,2).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,"")};
+    st.minBurn=num(await callAt(CONFIG.notes,SEL.minBurn));
+  }
+  try{
+    const logs=await rpc("eth_getLogs",[{address:CONFIG.hook,topics:[BELL_TOPIC],fromBlock:"0x0",toBlock:"latest"}]);
+    st.history=logs.slice(-7).map(l=>({n:Number(BigInt(l.topics[1])),t:Number(BigInt("0x"+l.data.slice(2,66)))}));
+  }catch(e){st.history=[{n:st.session,t:st.nextOpen}]}
+}
+async function loadDeeds(){
+  if(!live||!CONFIG.deeds)return;
+  const calls=[];for(let h=0;h<24;h++){calls.push({to:CONFIG.deeds,data:SEL.ownerOf+word(h)},{to:CONFIG.deeds,data:SEL.priceH+word(h)},{to:CONFIG.deeds,data:SEL.earningFrom+word(h)})}
+  if(wallet.addr)calls.push({to:CONFIG.deeds,data:SEL.owed+addrWord(wallet.addr)});
+  const r=await rpcBatch(calls);
+  const addr=x=>{const a=x&&x.length===66?"0x"+x.slice(26):"";return /^0x[0-9a-fA-F]{40}$/.test(a)&&!/^0x0{40}$/.test(a)?a:null};
+  st.deeds=Array.from({length:24},(_,h)=>({owner:addr(r[3*h]),price:num(r[3*h+1]),earnFrom:Number(num(r[3*h+2]))}));
+  st.owed=wallet.addr?num(r[72]):0n;
+  renderDeeds();
+}
+function loadDemo(){
+  const now=Date.now()/1000;
+  let seed=20261203;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  st.nextOpen=st.demoOpen?Math.floor(now-90):Math.floor(now+5*3600+23*60);
+  st.happy=st.demoOpen?Math.floor(Date.now()/1000-60):0;
+  let t=st.nextOpen,h=[];
+  for(let i=6;i>=1;i--){h.unshift({n:i,t:Math.floor(t)});t-=SESSION+12*3600+rnd()*43200}
+  st.history=h;st.session=6;st.end=st.nextOpen+SESSION;
+  if(st.demoOpen)st.note={text:"back in 5 min. bring snacks",by:"0x7a3c00000000000000000000000000000000b41e",burned:250000n*E18};else st.note={text:"",by:"",burned:0n};
+  if(!st.deeds.length){const nowS=Math.floor(now);st.deeds=Array.from({length:24},(_,h)=>{const owned=[3,7,14,21].includes(h);return {owner:owned?"0x"+(h*977).toString(16).padStart(40,"9"):null,price:owned?BigInt(4200000+h*61000)*E18:5000000n*E18,earnFrom:owned?(h===14?nowS+9*3600:nowS-86400):0}})}
+}
+
+/* render */
+function renderHours(){
+  const now=Date.now()/1000;
+  $("hoursList").innerHTML=st.history.slice().reverse().map(h=>{
+    const isNext=h.t+SESSION>now;
+    const label=isNext?(h.t>now?"Next: "+fmtLocal(h.t):"Open now"):fmtLocal(h.t);
+    return `<div class="tr${isNext?" next":""}"><span class="n">No. ${h.n}</span><span class="when">${label}</span><span class="t">${fmtUTC(h.t)}</span></div>`}).join("");
+}
+function isOpen(){const now=Date.now()/1000;return st.nextOpen&&now>=st.nextOpen&&now<(st.end||st.nextOpen+SESSION)}
+function tick(){
+  const now=Date.now()/1000,o=st.nextOpen;
+  if(!o)return;
+  const end=st.end||o+SESSION;
+  const open=now>=o&&now<end,needsBell=now>=end;
+  const happyNow=open&&st.happy>0&&now>=st.happy&&now<st.happy+HAPPY_LEN;
+  $("front").classList.toggle("lit",open);
+  $("headline").textContent=open?(happyNow?"Happy hour. Fees off.":"Come in, we're open."):needsBell?"Closed. Ring the bell.":"Sorry, we're closed.";
+  $("q").textContent=open?"The lights are on.":"Is the shop open?";
+  $("meter").hidden=!open;
+  if(open){
+    const e=now-o;
+    setClock(end);
+    $("plHead").textContent=happyNow?"Happy hour ends in":"Closing in";
+    $("plBig").textContent=happyNow?ms(st.happy+HAPPY_LEN-now):ms(end-now);
+    $("plSub").textContent=happyNow?`0% fee until ${fmtTime(st.happy+HAPPY_LEN)}. Closes at ${fmtTime(end)}.`
+      :e<FEE_DECAY?`Doorbuster fee ${feeAt(e).toFixed(1)}%, down to 1% in ${ms(FEE_DECAY-e)}`
+      :!st.happy&&e<3000?`Fee 1%${e<SIZE_WINDOW?", oversized buys pay extra for "+ms(SIZE_WINDOW-e):""}. A surprise happy hour can start any minute after minute 10.`
+      :`Fee 1%. Closes at ${fmtTime(end)}.`;
+    $("meterBar").style.width=(e/(end-o)*100)+"%";
+  }else if(needsBell){
+    $("plHead").textContent="Closed for today";
+    $("plBig").textContent="Ring the bell";
+    $("plSub").textContent="The next opening time hasn't been drawn yet.";
+  }else{
+    setClock(o);
+    $("plHead").textContent="We'll be back in";
+    $("plBig").textContent=hms(o-now);
+    $("plSub").innerHTML=`${fmtLocal(o)} your time<br>${fmtUTC(o)}`+"<br>Surprise happy hour inside, 0% for 3 minutes";
+  }
+  $("bellBtn").hidden=!needsBell;$("bellNote").hidden=!needsBell;
+  $("buyBtn").textContent=open?"Buy now":"Buy $CLOSED";
+  $("doorNote").hidden=!(open&&st.note.text);
+  if(!live)$("demoFlip").textContent=open?"Turn the lights off":"Turn the lights on";
+  if(open!==tick.wasOpen){tick.wasOpen=open;quote()}
+}
+
+/* counter */
+$("guessHour").innerHTML=Array.from({length:24},(_,h)=>`<option value="${h}">${pad(h)}:00 UTC</option>`).join("");
+function renderCounter(){
+  $("otCost").textContent=st.otCost?Math.round(st.otCost/1e18).toLocaleString("en"):"Maxed out";
+  $("gamePot").textContent=st.gamePot.toFixed(4)+" ETH";
+  $("tipNote").textContent="Tip jar: "+st.tipPot.toFixed(4)+" ETH";
+}
+function renderNote(){
+  const n=st.note;
+  $("doorText").textContent=n.text;$("doorBy").textContent=n.text?`${tokFmt(n.burned)} $CLOSED burned`:"";
+  const card=$("noteCard");card.textContent="";
+  card.append(document.createTextNode(n.text||"The door is bare."));
+  const sm=document.createElement("small");sm.textContent=n.text?`Taped up by ${short(n.by)} for ${tokFmt(n.burned)} $CLOSED. Beat it with ${tokFmt(n.burned+E18)} or more.`:`Be the first this opening. Minimum ${tokFmt(st.minBurn)} $CLOSED.`;card.append(sm);
+  if(document.activeElement!==$("noteBurn"))$("noteBurn").value=String((n.text?n.burned+E18:st.minBurn)/E18);
+}
+function renderDeeds(){
+  const me=wallet.addr?wallet.addr.toLowerCase():"";
+  const nowS=Date.now()/1000,openH=st.nextOpen?new Date(st.nextOpen*1000).getUTCHours():-1;
+  $("myOwed").textContent=ethFmt(st.owed)+" ETH";$("claimBtn").hidden=!(st.owed>0n);
+  $("cells").innerHTML=st.deeds.map((d,h)=>{
+    const mine=d.owner&&d.owner.toLowerCase()===me;
+    const status=!d.owner?"Nobody yet":mine?"Yours":short(d.owner);
+    const earn=d.owner&&d.earnFrom>nowS?`Earning from ${fmtLocal(d.earnFrom)}`:d.owner?"Earning":"Share goes to the pot";
+    const btn=mine?"":`<button type="button" data-take="${h}">Take for ${tokShort(d.price)}</button>`;
+    return `<div class="cell${mine?" mine":""}${h===openH?" now":""}"><span class="h">${pad(h)}:00</span><span class="o">${status}</span><span class="e">${earn}</span>${btn}</div>`}).join("");
+}
+const tokShort=w=>{const n=Number(w/E18);return n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+"M":n>=1e3?Math.round(n/1e3)+"k":String(n)};
+$("claimBtn").addEventListener("click",()=>act("Collect",[[CONFIG.deeds,SEL.claimAll]],$("deedMsg"),loadDeeds));
+$("cells").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.take!==undefined){const h=Number(b.dataset.take),max=st.deeds[h].price*102n/100n;act(`Take ${pad(h)}:00`,[...approveIfNeeded(CONFIG.deeds,max),[CONFIG.deeds,SEL.take+word(h)+word(max)]],$("deedMsg"),loadDeeds)}
+});
+
+/* ---------------- wallet (Privy) ---------------- */
+const wallet={addr:null,embedded:false};
+function loadBridge(){
+  if(window.closedWallet)return Promise.resolve();
+  if(loadBridge.p)return loadBridge.p;
+  window.CLOSED_PRIVY={appId:CONFIG.privyAppId,rpc:CONFIG.rpc};
+  loadBridge.p=new Promise((res,rej)=>{const s=document.createElement("script");s.src=CONFIG.privyBridge;s.async=true;s.onload=()=>{if(!window.closedWallet){loadBridge.p=null;rej(new Error("couldn't start. Reload the page and try again"));return}window.closedWallet.onChange(onWallet);res()};s.onerror=()=>{loadBridge.p=null;rej(new Error("Couldn't load the login. Check your connection."))};document.head.appendChild(s)});
+  return loadBridge.p;
+}
+function onWallet(s){
+  wallet.addr=s.address;wallet.embedded=s.embedded;
+  try{s.address?localStorage.setItem("closed.login","1"):localStorage.removeItem("closed.login")}catch(e){}
+  const b=$("loginBtn");b.textContent=s.address?short(s.address):"Log in";b.classList.toggle("on",!!s.address);
+  $("acctAddr").textContent=s.address||"";$("exportBtn").hidden=!s.embedded;
+  if(!s.address){$("acctPanel").hidden=true;b.setAttribute("aria-expanded","false")}
+  if(s.address){loadBalances();loadDeeds()}
+  renderDeeds();quote();
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function ensureLogin(){
+  await loadBridge();
+  if(!window.closedWallet.state.address){
+    await window.closedWallet.login();
+    for(let i=0;i<600&&!window.closedWallet.state.address;i++)await sleep(500);
+    if(!window.closedWallet.state.address)throw new Error("not logged in");
+  }
+  return window.closedWallet.state.address;
+}
+async function loadBalances(){
+  if(!wallet.addr)return;
+  try{
+    wallet.eth=num(await rpc("eth_getBalance",[wallet.addr,"latest"]));
+    wallet.tok=CONFIG.token?num(await callAt(CONFIG.token,SEL.balanceOf+addrWord(wallet.addr))):0n;
+    $("balEth").textContent=ethFmt(wallet.eth);$("balTok").textContent=tokFmt(wallet.tok);
+    $("fundNote").hidden=wallet.eth>0n;
+  }catch(e){}
+}
+$("loginBtn").addEventListener("click",async()=>{
+  if(wallet.addr){const p=$("acctPanel");p.hidden=!p.hidden;$("loginBtn").setAttribute("aria-expanded",String(!p.hidden));if(!p.hidden)loadBalances();return}
+  try{await ensureLogin()}catch(e){$("tradeMsg").textContent="Log in "+(e.message||e)+"."}
+});
+$("logoutBtn").addEventListener("click",()=>window.closedWallet&&window.closedWallet.logout());
+$("exportBtn").addEventListener("click",()=>window.closedWallet&&window.closedWallet.exportKey());
+$("copyAddr").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(wallet.addr);$("copyAddr").textContent="Copied"}catch(e){}setTimeout(()=>$("copyAddr").textContent="Copy address",1500)});
+document.addEventListener("click",e=>{if(!$("acctPanel").hidden&&!e.target.closest(".acctwrap")){$("acctPanel").hidden=true;$("loginBtn").setAttribute("aria-expanded","false")}});
+
+/* approvals are added only when the allowance is short */
+function approveIfNeeded(spender,amount){return [["APPROVE",spender,amount]]}
+async function expandSteps(steps,from){
+  const out=[];
+  for(const s of steps){
+    if(s[0]==="APPROVE"){const [,spender,amount]=s;const a=num(await callAt(CONFIG.token,SEL.allowance+addrWord(from)+addrWord(spender)));if(a<amount)out.push([CONFIG.token,SEL.approve+addrWord(spender)+word(amount)])}
+    else out.push(s);
+  }
+  return out;
+}
+async function waitReceipt(hash){for(let i=0;i<60;i++){const r=await rpc("eth_getTransactionReceipt",[hash]);if(r)return r;await sleep(1000)}throw new Error("still pending, check your wallet")}
+async function act(label,steps,msgEl,after){
+  const m=msgEl||$("actMsg");
+  if(!live){m.textContent=`${label}: works once the shop is live.`;return}
+  try{
+    const from=await ensureLogin();
+    const list=await expandSteps(steps,from);
+    for(let i=0;i<list.length;i++){
+      const [to,data,value]=list[i];
+      m.textContent=list.length>1?`${label}: step ${i+1} of ${list.length}, confirm…`:`${label}: confirm…`;
+      const hash=await window.closedWallet.send({to,data,value});
+      m.textContent=`${label}: waiting for the chain…`;
+      const r=await waitReceipt(hash);
+      if(r.status!=="0x1")throw new Error("the transaction failed on-chain");
+    }
+    m.textContent=`${label}: done.`;
+    loadBalances();refresh();if(after)after();
+  }catch(e){m.textContent=`${label} didn't go through: ${(e&&(e.shortMessage||e.message))||e}`}
+}
+$("otBtn").addEventListener("click",()=>act("Overtime",[...approveIfNeeded(CONFIG.hook,BigInt(Math.round(st.otCost/1e18))*E18),[CONFIG.hook,SEL.buyOvertime]]));
+$("guessBtn").addEventListener("click",()=>act("Guess",[...approveIfNeeded(CONFIG.shop,100000n*E18),[CONFIG.shop,SEL.guess+word($("guessHour").value)]]));
+$("checkBtn").addEventListener("click",()=>act("Check-in",[[CONFIG.shop,SEL.checkIn]]));
+/* guessing game: settle and claim any of the last few rounds this wallet won */
+$("claimGameBtn").addEventListener("click",async()=>{
+  const m=$("actMsg");
+  if(!live){m.textContent="Claim: works once the shop is live.";return}
+  try{
+    const me=await ensureLogin(),sn=Number(num(await call(SEL.sessionNumber))),steps=[];
+    for(let r=Math.max(1,sn-5);r<sn;r++){
+      const g=Number(num(await callAt(CONFIG.shop,SEL.guessOf+word(r)+addrWord(me))));if(g===255)continue;
+      const rd=await callAt(CONFIG.shop,SEL.rounds+word(r));const settled=num("0x"+rd.slice(2,66))===1n;
+      let win;
+      if(settled){win=Number(num("0x"+rd.slice(66,130)))}else{const t=Number(num(await call(SEL.openTimeOf+word(r+1))));if(!t)continue;win=Math.floor(t/3600)%24;steps.push([CONFIG.shop,SEL.settle+word(r)])}
+      if(g!==win)continue;
+      if(num(await callAt(CONFIG.shop,SEL.claimedG+word(r)+addrWord(me)))===1n)continue;
+      steps.push([CONFIG.shop,SEL.claimG+word(r)]);
+    }
+    if(!steps.length){m.textContent="Nothing to claim from the last five openings.";return}
+    act("Claim",steps);
+  }catch(e){m.textContent="Claim didn't go through: "+((e&&e.message)||e)}
+});
+/* the bell takes two transactions: the first commits to a future block, the second draws the time from it */
+async function ringFlow(m){
+  if(!live){m.textContent="Bell: works once the shop is live.";return}
+  const step=[CONFIG.shop||CONFIG.hook,CONFIG.shop?SEL.ringAndTip:SEL.ringBell];
+  try{
+    if(num(await call(SEL.drawBlock))===0n){await act("Bell, step 1 of 2",[step],m);if(num(await call(SEL.drawBlock))===0n)return}
+    for(let i=0;i<90&&num(await call(SEL.canReveal))===0n;i++){m.textContent="Bell: waiting for the next block to draw the time…";await sleep(2000)}
+    await act("Bell, step 2 of 2",[step],m);
+  }catch(e){m.textContent="Bell didn't ring: "+((e&&e.message)||e)}
+}
+$("ringBtn2").addEventListener("click",()=>ringFlow($("actMsg")));
+$("bellBtn").addEventListener("click",()=>ringFlow($("bellNote")));
+
+/* door note */
+$("noteForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const text=$("noteText").value.trim(),bytes=new TextEncoder().encode(text);
+  if(!bytes.length||bytes.length>100){$("noteMsg").textContent="Write 1 to 100 characters.";return}
+  const burn=toWei($("noteBurn").value);
+  if(burn===null||burn<st.minBurn){$("noteMsg").textContent=`Burn at least ${tokFmt(st.minBurn)} $CLOSED.`;return}
+  if(st.note.text&&burn<=st.note.burned){$("noteMsg").textContent=`Burn more than ${tokFmt(st.note.burned)} to replace the current note.`;return}
+  const hex=[...bytes].map(b=>b.toString(16).padStart(2,"0")).join("");
+  const data=SEL.post+word(64)+word(burn)+word(bytes.length)+hex.padEnd(Math.ceil(hex.length/64)*64,"0");
+  act("Note",[...approveIfNeeded(CONFIG.notes,burn),[CONFIG.notes,data]],$("noteMsg"));
+});
+
+/* ---------------- register ---------------- */
+let side="buy";
+function setSide(s){side=s;$("tabBuy").setAttribute("aria-pressed",String(s==="buy"));$("tabSell").setAttribute("aria-pressed",String(s==="sell"));$("amtUnit").textContent=s==="buy"?"ETH":"$CLOSED";$("amtIn").value=s==="buy"?"0.05":"";$("amtIn").placeholder=s==="buy"?"0.05":"1000000";quote()}
+$("tabBuy").addEventListener("click",()=>setSide("buy"));$("tabSell").addEventListener("click",()=>setSide("sell"));
+let qTimer,qSeq=0,lastQuote=null;
+$("amtIn").addEventListener("input",()=>{clearTimeout(qTimer);qTimer=setTimeout(quote,350)});
+async function quote(){
+  const seq=++qSeq,amt=toWei($("amtIn").value),btn=$("tradeBtn");
+  lastQuote=null;
+  const open=isOpen();
+  btn.textContent=side==="buy"?"Buy $CLOSED":"Sell $CLOSED";btn.classList.remove("hot");
+  if(!open){$("feeNow").textContent="Closed";$("outEst").textContent="—";$("outMin").textContent="—";$("feeLine").classList.remove("hot");btn.disabled=true;btn.textContent="The register is closed";return}
+  btn.disabled=false;
+  if(!live){const e=Date.now()/1000-st.nextOpen,h=st.happy>0&&Date.now()/1000>=st.happy&&Date.now()/1000<st.happy+HAPPY_LEN,f=h?0:feeAt(e);$("feeNow").textContent=f.toFixed(1)+"%";$("feeLine").classList.toggle("hot",f>=10);$("outEst").textContent="sample";$("outMin").textContent="sample";return}
+  if(amt===null||amt===0n){$("outEst").textContent="—";$("outMin").textContent="—";return}
+  try{
+    const fee=Number(num(await call(SEL.quoteFee+word(side==="buy"?1:0)+word(1)+word(amt))))/10000;
+    const out=num(await callAt(CONFIG.router,(side==="buy"?SEL.quoteBuy:SEL.quoteSell)+word(amt),wallet.addr||undefined));
+    if(seq!==qSeq)return;
+    lastQuote={amt,out,side,fee};
+    $("feeNow").textContent=fee.toFixed(fee<10?1:0)+"%";$("feeLine").classList.toggle("hot",fee>=10);
+    $("outEst").textContent=side==="buy"?tokFmt(out)+" $CLOSED":ethFmt(out)+" ETH";
+    $("outMin").textContent=side==="buy"?tokFmt(out*SLIP/100n)+" $CLOSED":ethFmt(out*SLIP/100n)+" ETH";
+    if(fee>=10){btn.textContent=`${side==="buy"?"Buy":"Sell"} anyway at ${fee.toFixed(0)}% fee`;btn.classList.add("hot")}
+  }catch(e){if(seq===qSeq){$("outEst").textContent="Can't quote right now";$("outMin").textContent="—"}}
+}
+$("till").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!live){$("tradeMsg").textContent="The register works once the shop is live.";return}
+  await quote();const q=lastQuote;
+  if(!q){$("tradeMsg").textContent="Enter an amount while the shop is open.";return}
+  const deadline=Math.floor(Date.now()/1000)+300,min=q.out*SLIP/100n;
+  if(q.side==="buy")act("Buy",[[CONFIG.router,SEL.buy+word(min)+word(deadline),q.amt]],$("tradeMsg"),quote);
+  else act("Sell",[...approveIfNeeded(CONFIG.router,q.amt),[CONFIG.router,SEL.sell+word(q.amt)+word(min)+word(deadline)]],$("tradeMsg"),quote);
+});
+
+/* copy */
+document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{
+  const v=$(b.dataset.copy).textContent;
+  try{await navigator.clipboard.writeText(v);b.textContent="Copied"}catch(e){b.textContent="Select and copy"}
+  setTimeout(()=>b.textContent="Copy",1500);
+}));
+
+/* pages */
+const TABS=["shop","play","deeds","info"];
+function route(){
+  const h=location.hash.slice(1);
+  let tab=TABS.includes(h)?h:"shop",target=null;
+  if(h&&!TABS.includes(h)){const el=document.getElementById(h);if(el){const sec=el.closest("[data-tab]");if(sec){tab=sec.dataset.tab;target=el}}}
+  document.querySelectorAll("section[data-tab]").forEach(sec=>{sec.hidden=sec.dataset.tab!==tab});
+  document.querySelectorAll("[data-nav]").forEach(a=>{a.dataset.nav===tab?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
+  if(target)target.scrollIntoView();else if(TABS.includes(h))window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);route();
+
+async function refresh(){
+  if(live){try{await loadLive()}catch(e){$("plSub").textContent="Can't reach the chain right now. Retrying…"}}
+  else loadDemo();
+  renderHours();renderCounter();renderNote();if(!live)renderDeeds();tick();
+}
+
+if(live){
+  const set=(id,v)=>{$(id).textContent=v||"—"};
+  set("caToken",CONFIG.token);set("caHook",CONFIG.hook);set("caLocker",CONFIG.locker);set("caShop",CONFIG.shop);set("caDeeds",CONFIG.deeds);set("caNotes",CONFIG.notes);set("caRouter",CONFIG.router);
+  if(CONFIG.token)$("uniLink").href=CONFIG.uniswap+"?chain=robinhood&outputCurrency="+CONFIG.token;
+  setInterval(refresh,15000);setInterval(loadDeeds,60000);loadDeeds();
+}else{
+  $("demo").hidden=false;
+  $("demoFlip").addEventListener("click",()=>{st.demoOpen=!st.demoOpen;refresh();quote()});
+}
+try{if(localStorage.getItem("closed.login"))loadBridge().catch(()=>{})}catch(e){}
+refresh();
+setInterval(tick,1000);
+}
+</script>
+</body>
+</html>

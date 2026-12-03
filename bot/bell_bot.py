@@ -1,0 +1,403 @@
+#!/usr/bin/env python3
+"""
+Sorry We're Closed ($CLOSED) bell bot.
+
+- Reads the RandomBellHook on Robinhood Chain every POLL seconds (chain time, not server time).
+- When a session has ended and nobody rang yet, signs and sends ringBell() from its own gas wallet.
+- Sends announcements: new opening time, 60 and 10 minutes before, opening bell, closing.
+- Telegram is optional (TG_TOKEN / TG_CHAT in .env). Without it, messages only go to the log.
+- X is optional (x.env from closed-x-login.py). Only the schedule, the opening and happy hour go to X,
+  at most X_DAILY_CAP posts a UTC day, never with links. Tokens rotate; current ones live in x_tokens.json.
+
+The wallet holds only gas money and has no rights on the token or the pool.
+The key file is read once at start and never printed.
+"""
+import json, os, sys, time, logging, random, datetime as dt
+import requests
+from zoneinfo import ZoneInfo
+from eth_account import Account
+
+HOME = os.environ.get("BELL_HOME", "/opt/bell")
+CFG = json.load(open(os.path.join(HOME, "config.json")))
+STATE_PATH = os.path.join(HOME, "state.json")
+
+SEL = {"nextOpen": "0xfd6bacbe", "marketStatus": "0xe0e081d7", "sessionNumber": "0x10c7868f", "ringBell": "0xd1df1252",
+       "collectFees": "0xc8796572", "buyback": "0xf8ec6911", "buybackBalance": "0xa8b51fc8",
+       "sessionEnd": "0x6ca9ec47", "ringAndTip": "0xee097149", "settle": "0x8df82800",
+       "happyStart": "0x379dc7ed", "happySession": "0x501e3462", "drawHappy": "0x89acfad5",
+       "drawBlock": "0xed7dd932", "canReveal": "0xa9842610"}
+BUYBACK_FIRST = (2 * 60 + 15, 10 * 60)  # first buyback: random time in this window after opening (locker allows from minute 2)
+BUYBACK_GAP = (5 * 60 + 15, 12 * 60)    # then random gaps (locker cooldown is 5 minutes)
+BUYBACK_STOP_BEFORE_END = 2 * 60        # leave the last two minutes alone
+COLLECT_MIN_GAP = 4 * 60
+RNG = random.SystemRandom()
+SESSION = 3600
+HAPPY_LEN = 180
+HAPPY_FROM = 600
+HAPPY_SLOTS = 13
+MAX_RINGS_PER_DAY = 3
+LOW_BALANCE_WEI = 5 * 10**14  # 0.0005 ETH
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", stream=sys.stdout)
+log = logging.getLogger("bell")
+
+
+def load_env():
+    env = {}
+    p = os.path.join(HOME, ".env")
+    if os.path.exists(p):
+        for line in open(p):
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                env[k.strip()] = v.strip()
+    return env
+
+
+ENV = load_env()
+
+
+def rpc(method, params):
+    last = None
+    for attempt in range(2):
+        try:
+            r = requests.post(CFG["rpc"], json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params}, timeout=15)
+            j = r.json()
+            if "error" in j:
+                raise RuntimeError(j["error"].get("message", str(j["error"])))
+            return j["result"]
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(1)
+    raise last
+
+
+def call(sel):
+    return rpc("eth_call", [{"to": CFG["hook"], "data": sel}, "latest"])
+
+
+def words(hexdata):
+    h = hexdata[2:]
+    return [int(h[i:i + 64], 16) for i in range(0, len(h), 64)]
+
+
+def read_market():
+    blk = rpc("eth_getBlockByNumber", ["latest", False])
+    now = int(blk["timestamp"], 16)
+    nxt = words(call(SEL["nextOpen"]))[0]
+    o, elapsed, needs = words(call(SEL["marketStatus"]))[:3]
+    n = words(call(SEL["sessionNumber"]))[0]
+    end = words(call(SEL["sessionEnd"]))[0]
+    try:  # happy hour of the current session only (drawn on the spot, never known ahead)
+        happy = words(call(SEL["happyStart"]))[0] if words(call(SEL["happySession"]))[0] == n else 0
+    except Exception:  # noqa: BLE001  (older hook without happy hour)
+        happy = 0
+    return {"now": now, "nextOpen": nxt, "end": end, "happy": happy, "open": bool(o), "elapsed": elapsed, "needsBell": bool(needs), "session": n}
+
+
+def load_state():
+    try:
+        return json.load(open(STATE_PATH))
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def save_state(s):
+    tmp = STATE_PATH + ".tmp"
+    json.dump(s, open(tmp, "w"))
+    os.replace(tmp, STATE_PATH)
+
+
+def fmt(ts):
+    d = dt.datetime.fromtimestamp(ts, dt.timezone.utc)
+    kst = d.astimezone(ZoneInfo("Asia/Seoul"))
+    et = d.astimezone(ZoneInfo("America/New_York"))
+    return f"{d:%a %H:%M} UTC · {kst:%H:%M} KST · {et:%H:%M} New York"
+
+
+X_DAILY_CAP = 6
+X_TOKENS = os.path.join(HOME, "x_tokens.json")
+
+
+def _read_env(name):
+    env = {}
+    p = os.path.join(HOME, name)
+    if os.path.exists(p):
+        for line in open(p):
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                env[k.strip()] = v.strip()
+    return env
+
+
+class XPoster:
+    """OAuth 2.0 user-context poster for @ClosedRH. Secrets are never logged."""
+
+    def __init__(self):
+        self.env = _read_env("x.env")
+        self.ok = bool(self.env.get("X_CLIENT_ID") and self.env.get("X_REFRESH_TOKEN"))
+        self.alerted_day = None
+
+    def _tokens(self):
+        try:
+            return json.load(open(X_TOKENS))
+        except Exception:  # noqa: BLE001
+            return {"access": self.env.get("X_ACCESS_TOKEN", ""), "refresh": self.env["X_REFRESH_TOKEN"], "exp": 0}
+
+    def _save(self, t):
+        tmp = X_TOKENS + ".tmp"
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f:
+            json.dump(t, f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, X_TOKENS)
+
+    def _refresh(self, t):
+        r = requests.post("https://api.x.com/2/oauth2/token", timeout=20,
+                          auth=(self.env["X_CLIENT_ID"], self.env["X_CLIENT_SECRET"]),
+                          data={"grant_type": "refresh_token", "refresh_token": t["refresh"],
+                                "client_id": self.env["X_CLIENT_ID"]})
+        if r.status_code != 200:
+            raise RuntimeError(f"token refresh HTTP {r.status_code}")
+        j = r.json()
+        t = {"access": j["access_token"], "refresh": j.get("refresh_token", t["refresh"]),
+             "exp": int(time.time()) + int(j.get("expires_in", 7200)) - 300}
+        self._save(t)  # saved before use: the old refresh token is now spent
+        return t
+
+    def _access(self, force=False):
+        t = self._tokens()
+        if force or not t.get("access") or time.time() >= t.get("exp", 0):
+            t = self._refresh(t)
+        return t["access"]
+
+    def whoami(self):
+        r = requests.get("https://api.x.com/2/users/me", timeout=20,
+                         headers={"Authorization": "Bearer " + self._access()})
+        return r.status_code, (r.json().get("data") or {}).get("username")
+
+    def post(self, text, st):
+        if not self.ok:
+            return False
+        day = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+        cnt = st.setdefault("x_count", {})
+        if cnt.get(day, 0) >= X_DAILY_CAP:
+            log.warning("x: daily cap reached, skipped")
+            return False
+        for attempt in range(2):
+            try:
+                r = requests.post("https://api.x.com/2/tweets", timeout=20, json={"text": text[:280]},
+                                  headers={"Authorization": "Bearer " + self._access(force=attempt == 1)})
+            except Exception as e:  # noqa: BLE001
+                log.warning("x: post failed: %s", type(e).__name__)
+                return False
+            if r.status_code in (200, 201):
+                st["x_count"] = {day: cnt.get(day, 0) + 1}
+                log.info("x: posted %s", (r.json().get("data") or {}).get("id"))
+                return True
+            if r.status_code == 401 and attempt == 0:
+                continue
+            log.warning("x: post HTTP %s %s", r.status_code, r.text[:200])
+            if r.status_code in (401, 403) and self.alerted_day != day:
+                self.alerted_day = day
+                announce("⚠️ X posting failed (sign-in). Run closed-x-login.py on the Mac again.")
+            return False
+        return False
+
+
+XP = None
+
+
+def announce(text, x_text=None, st=None):
+    log.info("ANNOUNCE %s", text.replace("\n", " | "))
+    if x_text and XP is not None and st is not None:
+        XP.post(x_text, st)
+    tok, chat = ENV.get("TG_TOKEN"), ENV.get("TG_CHAT")
+    if tok and chat:
+        try:
+            requests.post(f"https://api.telegram.org/bot{tok}/sendMessage",
+                          json={"chat_id": chat, "text": text, "disable_web_page_preview": True}, timeout=15)
+        except Exception as e:  # noqa: BLE001
+            log.warning("telegram failed: %s", type(e).__name__)
+
+
+class Ringer:
+    def __init__(self):
+        key = open(os.path.join(HOME, "key.hex")).read().strip()
+        self.acct = Account.from_key(key)
+        del key
+        log.info("gas wallet %s", self.acct.address)
+
+    def balance(self):
+        return int(rpc("eth_getBalance", [self.acct.address, "latest"]), 16)
+
+    def ring(self):
+        if CFG.get("shop"):
+            return self.send(CFG["shop"], SEL["ringAndTip"], "ringAndTip")
+        return self.send(CFG["hook"], SEL["ringBell"], "ringBell")
+
+    def send(self, to, data, label):
+        tx = {"from": self.acct.address, "to": to, "data": data}
+        try:
+            gas = int(rpc("eth_estimateGas", [tx]), 16)
+        except Exception as e:  # noqa: BLE001
+            log.info("%s would revert: %s", label, e)
+            return None
+        price = int(rpc("eth_gasPrice", []), 16)
+        nonce = int(rpc("eth_getTransactionCount", [self.acct.address, "pending"]), 16)
+        signed = self.acct.sign_transaction({
+            "to": to, "data": data, "value": 0, "chainId": CFG["chain_id"],
+            "nonce": nonce, "gas": int(gas * 1.3) + 5000, "gasPrice": int(price * 1.2) + 1,
+        })
+        raw = signed.raw_transaction.hex()
+        h = rpc("eth_sendRawTransaction", [raw if raw.startswith("0x") else "0x" + raw])
+        log.info("%s sent %s", label, h)
+        for _ in range(30):
+            time.sleep(2)
+            rc = rpc("eth_getTransactionReceipt", [h])
+            if rc:
+                ok = rc.get("status") == "0x1"
+                log.info("%s %s in block %s", label, "ok" if ok else "REVERTED", int(rc["blockNumber"], 16))
+                return h if ok else None
+        log.warning("%s receipt not seen in 60 s: %s", label, h)
+        return h
+
+
+def step(st, ringer):
+    m = read_market()
+    now, nxt = m["now"], m["nextOpen"]
+    day = dt.datetime.fromtimestamp(now, dt.timezone.utc).strftime("%Y-%m-%d")
+
+    # new schedule seen
+    if st.get("announced_open") != nxt and not m["needsBell"]:
+        if now < nxt:
+            announce(f"🔔 Shop #{m['session']} opens {fmt(nxt)}\nOne hour only. Opening fee starts at 80% and falls to 1% in 2 minutes, and all of it buys back and burns $CLOSED; big buys pay extra for 5.\nSomewhere between minute 10 and 50: a surprise happy hour, 0% fee for 3 minutes.",
+                     x_text=f"🔔 Shop #{m['session']} opens {fmt(nxt)}\n\nOne hour only. Somewhere inside it, an unannounced happy hour: 0% fee for 3 minutes.", st=st)
+        st["announced_open"] = nxt
+        st["sent"] = []
+
+    sent = set(st.get("sent", []))
+    def once(tag, text):
+        if tag not in sent:
+            announce(text)
+            sent.add(tag)
+    if not m["open"] and not m["needsBell"]:
+        left = nxt - now
+        if left <= 3600 and left > 600:
+            once("60", f"⏰ $CLOSED opens in about an hour ({fmt(nxt)}).")
+        elif 0 < left <= 600:
+            once("10", "⏰ 10 minutes to the opening bell. Sorry, we're still closed.")
+    if m["open"]:
+        if "open" not in sent:
+            announce(f"🟢 WE'RE OPEN. Shop #{m['session']} closes at {fmt(m['end'])}.",
+                     x_text=f"🟢 WE'RE OPEN. Shop #{m['session']} closes at {fmt(m['end'])}.", st=st)
+            sent.add("open")
+        if not m["happy"] and HAPPY_FROM <= m["elapsed"] < HAPPY_FROM + HAPPY_SLOTS * HAPPY_LEN:
+            slot = (m["elapsed"] - HAPPY_FROM) // HAPPY_LEN
+            if st.get("happy_poked") != [m["session"], slot]:
+                st["happy_poked"] = [m["session"], slot]
+                ringer.send(CFG["hook"], SEL["drawHappy"], f"drawHappy(slot {slot})")
+                m = read_market()
+        if m["happy"] and m["happy"] <= m["now"] < m["happy"] + HAPPY_LEN and "happy" not in sent:
+            left = max(1, (m["happy"] + HAPPY_LEN - m["now"] + 59) // 60)
+            announce(f"🍹 HAPPY HOUR. 0% pool fee for the next {left} minutes.",
+                     x_text=f"🍹 HAPPY HOUR at Shop #{m['session']}. 0% pool fee for the next {left} minutes. Go.", st=st)
+            sent.add("happy")
+        elif m["happy"] and now >= m["happy"] + HAPPY_LEN:
+            sent.add("happy")  # missed window (restart): don't announce late
+        if st.get("end_seen", {}).get(str(nxt), m["end"]) < m["end"]:
+            announce(f"⏱️ Overtime bought! Shop #{m['session']} now closes at {fmt(m['end'])}.")
+        st["end_seen"] = {str(nxt): m["end"]}
+    if m["needsBell"]:
+        once("close", "🔴 Sorry, we're closed. Drawing the next opening time…")
+    st["sent"] = sorted(sent)
+
+    # close out the session's fees before the bell, so the next opening's doorbuster batch holds only its own fees
+    if CFG.get("locker") and m["needsBell"] and st.get("closing_collect") != nxt:
+        st["closing_collect"] = nxt
+        ringer.send(CFG["locker"], SEL["collectFees"], "collectFees(close)")
+
+    # ring the bell
+    # two steps: 1) pull (commits to a future block hash), 2) reveal once that block has passed
+    if m["needsBell"]:
+        rings = st.get("rings", {})
+        pending = words(call(SEL["drawBlock"]))[0] != 0
+        if rings.get(day, 0) >= MAX_RINGS_PER_DAY:
+            log.warning("ring cap reached for %s", day)
+        elif not pending and now - st.get("last_ring_try", 0) >= 90:
+            st["last_ring_try"] = now
+            ringer.ring()  # step 1
+        elif pending and words(call(SEL["canReveal"]))[0] and now - st.get("last_reveal_try", 0) >= 15:
+            st["last_reveal_try"] = now
+            if ringer.ring():  # step 2: draws the next opening
+                rings[day] = rings.get(day, 0) + 1
+                st["rings"] = {day: rings[day]}
+
+    # settle the guess game of the previous session once its next opening is drawn (whoever rang)
+    prev = m["session"] - 1
+    if CFG.get("shop") and prev >= 1 and not m["needsBell"] and st.get("settled_for") != prev:
+        st["settled_for"] = prev
+        ringer.send(CFG["shop"], SEL["settle"] + format(prev, "064x"), f"settle({prev})")
+
+    # buyback & burn at random times while the shop is open (locker optional in config)
+    locker = CFG.get("locker")
+    if locker and m["open"]:
+        if st.get("bb_session") != nxt:
+            st["bb_session"] = nxt
+            st["bb_next"] = nxt + RNG.randint(*BUYBACK_FIRST)
+            log.info("first buyback planned %d s after opening", st["bb_next"] - nxt)
+        if now >= st["bb_next"] and now < m["end"] - BUYBACK_STOP_BEFORE_END:
+            st["bb_next"] = now + RNG.randint(*BUYBACK_GAP)
+            if now - st.get("last_collect", 0) >= COLLECT_MIN_GAP:
+                st["last_collect"] = now
+                ringer.send(locker, SEL["collectFees"], "collectFees")
+            vault = words(rpc("eth_call", [{"to": locker, "data": SEL["buybackBalance"]}, "latest"]))[0]
+            if vault > 0 and ringer.send(locker, SEL["buyback"], "buyback"):
+                log.info("buyback done; vault was %.6f ETH; next in %d s", vault / 1e18, st["bb_next"] - now)
+
+    # gas wallet check, once a day
+    if st.get("bal_day") != day:
+        st["bal_day"] = day
+        bal = ringer.balance()
+        log.info("gas balance %.6f ETH", bal / 1e18)
+        if bal < LOW_BALANCE_WEI:
+            announce(f"⚠️ Bell bot gas is low: {bal/1e18:.6f} ETH at {ringer.acct.address}")
+    return m
+
+
+def main():
+    global XP
+    once = "--once" in sys.argv
+    XP = XPoster()
+    if "--x-whoami" in sys.argv:
+        print("x configured:", XP.ok)
+        if XP.ok:
+            print("x whoami:", XP.whoami())
+        return
+    log.info("x posting: %s", "on" if XP.ok else "off (no x.env)")
+    if not CFG.get("hook"):
+        log.info("no hook address in config.json yet; waiting")
+        if once:
+            return
+        while not json.load(open(os.path.join(HOME, "config.json"))).get("hook"):
+            time.sleep(300)
+        os.execv(sys.executable, [sys.executable] + sys.argv)
+    ringer = Ringer()
+    st = load_state()
+    while True:
+        m = {}
+        try:
+            m = step(st, ringer)
+            save_state(st)
+            log.debug("market %s", m)
+        except Exception as e:  # noqa: BLE001
+            log.warning("step failed: %s: %s", type(e).__name__, e)
+        if once:
+            return
+        time.sleep(8 if m.get("open") else CFG.get("poll_seconds", 20))  # faster while open: happy hour is a surprise
+
+
+if __name__ == "__main__":
+    main()

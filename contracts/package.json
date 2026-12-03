@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "ethers": "^6.17.0",
+    "hardhat": "^2.30.0",
+    "solc": "^0.8.26",
+    "solc017": "npm:solc@^0.8.17"
+  }
+}
