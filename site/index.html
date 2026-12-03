@@ -994,7 +994,7 @@ $("till").addEventListener("submit",async e=>{
   await quote();const q=lastQuote;
   if(!q){$("tradeMsg").textContent="Enter an amount while the shop is open.";return}
   const deadline=Math.floor(nowS())+300,min=q.out*SLIP/100n;
-  if(q.side==="buy"&&q.amt>E18/2&&!confirm(`Buy with ${ethFmt(q.amt)} ETH? That's a big order for this pool.`))return;
+  if(q.side==="buy"&&q.amt>E18/2n&&!confirm(`Buy with ${ethFmt(q.amt)} ETH? That's a big order for this pool.`))return;
   if(q.side==="buy")act(`Buy with ${ethFmt(q.amt)} ETH`,[[CONFIG.router,SEL.buy+word(min)+word(deadline),q.amt]],$("tradeMsg"),quote);
   else act(`Sell ${tokFmt(q.amt)} $CLOSED`,[...approveIfNeeded(CONFIG.router,q.amt),[CONFIG.router,SEL.sell+word(q.amt)+word(min)+word(deadline)]],$("tradeMsg"),quote);
 });
