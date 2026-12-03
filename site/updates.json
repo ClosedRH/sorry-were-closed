@@ -1,6 +1,25 @@
 [
  {
   "date": "2026-12-04",
+  "title": "Happy-hour draw fix",
+  "text": "A winning happy-hour draw by the bot ran out of gas in Shop #1. The happy hour still started a few seconds later through the next trade (every trade also draws). The bot now sends these draws with more gas."
+ },
+ {
+  "date": "2026-12-04",
+  "title": "Closing receipts",
+  "text": "When the shop closes, the bell bot now posts a receipt to Telegram and X: trades, wallets, volume, $CLOSED burned and the happy hour, all read from the chain. Shop #1's receipt is out."
+ },
+ {
+  "date": "2026-12-04",
+  "title": "Opening times in your calendar",
+  "text": "Next to the countdown: add the next opening to Google Calendar, subscribe in Apple Calendar or Outlook (the event follows the bell by itself, with a 10-minute reminder), or download an .ics file.",
+  "link": {
+   "href": "https://sorrywereclosed.xyz/calendar.ics?download=1",
+   "label": "Calendar file"
+  }
+ },
+ {
+  "date": "2026-12-04",
   "title": "Register shows your balances, slippage choice",
   "text": "After logging in, the register shows your ETH and $CLOSED with a Max button, and you can pick 1%, 3%, 5% or 10% slippage. Also fixed a bug that stopped the Buy button from responding."
  },

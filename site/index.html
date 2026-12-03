@@ -83,6 +83,8 @@ h1{margin:0;font:400 clamp(52px,7.4vw,104px)/.86 "Instrument Sans",sans-serif;le
 .meter{grid-column:1/-1;height:8px;border:1px solid var(--rule);border-radius:8px;overflow:hidden;margin-top:6px}
 .meter i{display:block;height:100%;background:var(--cobalt);width:0}
 .lede{margin:0;max-width:30em;font-size:18px}
+.cal{margin:14px 0 0;font-size:15px;color:var(--sub);max-width:34em}
+.cal a{color:var(--cobalt)}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
 .oval{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 34px;border-radius:81px;border:1.75px solid var(--cobalt);background:transparent;color:var(--cobalt);font:400 21px/1 "Instrument Sans",sans-serif;text-decoration:none;cursor:pointer}
 .oval:hover{background:var(--cobalt);color:var(--paper)}
@@ -343,6 +345,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
       <button class="oval red" id="bellBtn" type="button" hidden>Ring the bell</button>
       <a class="link" href="#rules">House rules</a>
     </div>
+    <p class="cal" id="calRow">Put the next opening in your calendar: <a id="calGoogle" target="_blank" rel="noopener" hidden>Google</a><span id="calSep" hidden> · </span><a href="webcal://sorrywereclosed.xyz/calendar.ics">Apple or Outlook (updates itself)</a> · <a href="/calendar.ics?download=1">.ics file</a></p>
     <p class="note" id="bellNote" hidden>The shop just closed. Anyone can ring the bell to draw the next opening time.</p>
   </div>
 </section>
@@ -767,9 +770,19 @@ function renderHours(){
     return `<div class="tr${isNext?" next":""}"><span class="n">No. ${h.n}</span><span class="when">${label}</span><span class="t">${fmtUTC(h.t)}</span></div>`}).join("");
 }
 function isOpen(){const now=nowS();return st.nextOpen&&now>=st.nextOpen&&now<(st.end||st.nextOpen+SESSION)}
+function calLink(){
+  const g=$("calGoogle"),sep=$("calSep");if(!g)return;
+  const o=st.nextOpen,end=st.end||o+SESSION;
+  if(!live||!o||nowS()>=end||st.needsBell){g.hidden=true;sep.hidden=true;return}
+  const f=t=>new Date(t*1000).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+  const q=new URLSearchParams({action:"TEMPLATE",text:"$CLOSED shop is open",dates:`${f(o)}/${f(end)}`,details:"One hour only. The first 2 minutes cost 80% falling to 1%. https://sorrywereclosed.xyz",location:"sorrywereclosed.xyz"});
+  const href="https://calendar.google.com/calendar/render?"+q.toString();
+  if(g.href!==href)g.href=href;g.hidden=false;sep.hidden=false;
+}
 function tick(){
   const now=nowS(),o=st.nextOpen;
   if(!o)return;
+  calLink();
   const end=st.end||o+SESSION;
   const open=now>=o&&now<end,needsBell=now>=end;
   const happyNow=open&&st.happy>0&&now>=st.happy&&now<st.happy+HAPPY_LEN;
