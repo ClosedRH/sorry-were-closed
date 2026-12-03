@@ -274,7 +274,7 @@ def step(st, ringer):
     # new schedule seen
     if st.get("announced_open") != nxt and not m["needsBell"]:
         if now < nxt:
-            announce(f"🔔 Shop #{m['session']} opens {fmt(nxt)}\nOne hour only. Opening fee starts at 80% and falls to 1% in 2 minutes, and all of it buys back and burns $CLOSED; big buys pay extra for 5.\nSomewhere between minute 10 and 50: a surprise happy hour, 0% fee for 3 minutes.",
+            announce(f"🔔 Shop #{m['session']} opens {fmt(nxt)}\nOne hour only. Opening fee starts at 80% and falls to 1% in 2 minutes, and all of it buys back and burns $CLOSED; big buys pay extra for 5.\nSomewhere between minute 10 and 50: a surprise happy hour, 0% fee for 3 minutes.\nHow this time was drawn, checked from the chain: sorrywereclosed.xyz/#draws",
                      x_text=f"🔔 Shop #{m['session']} opens {fmt(nxt)}\n\nOne hour only. Somewhere inside it, an unannounced happy hour: 0% fee for 3 minutes.", st=st)
         st["announced_open"] = nxt
         st["sent"] = []

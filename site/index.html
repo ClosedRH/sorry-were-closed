@@ -175,6 +175,15 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
 .scan .tr .rd{color:var(--sub);max-width:62em}
 .scan-foot{margin:22px 0 0;max-width:60em}
 @media(max-width:600px){section .scan .tr{grid-template-columns:minmax(0,1fr);gap:6px}section .scan .tr>span{grid-column:1}}
+.draws .tr{grid-template-columns:5em minmax(0,1fr) auto}
+.draws .rd{color:var(--sub);overflow-wrap:anywhere}
+.draws .rd b{color:var(--ink);font-weight:500}
+.draws a{color:var(--cobalt)}
+.draw-ok{color:#1d7a3a}.draw-bad{color:var(--red)}
+.draw-how{margin-top:22px;max-width:62em}
+.draw-how summary{cursor:pointer;font-weight:500}
+.draw-how pre{background:var(--paper2);border:1px solid var(--rule);padding:12px 14px;overflow-x:auto;font-size:14px}
+@media(max-width:600px){section .draws .tr{grid-template-columns:minmax(0,1fr);gap:4px}section .draws .tr>span{grid-column:1}}
 .rcpt-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule);margin-bottom:34px}
 .rcpt-sum div{padding:18px 22px 20px 0}
 .rcpt-sum .k{display:block;font-size:clamp(26px,3vw,38px);line-height:1.05;font-variant-numeric:tabular-nums}
@@ -493,6 +502,22 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
   </div>
 </div></section>
 
+<section class="band" id="draws" data-tab="info"><div class="wrap">
+  <div class="opener"><h2>How each opening was drawn</h2><p>Nobody picks the hours, us included. Your browser re-runs every draw below from the chain and checks it against what the contract recorded.</p></div>
+  <div class="why">
+    <div><h3>1. Promise a block</h3><p>When the shop closes, the bell bot pulls the bell. The contract commits to a block hash that doesn't exist yet, so nobody can know the result.</p></div>
+    <div><h3>2. Draw from it</h3><p>Once that block has passed, the bell rings. The contract hashes that block's hash with the opening number and its own address, and takes the result modulo 12 hours.</p></div>
+    <div><h3>3. Publish</h3><p>Next opening = the time the bell was pulled + 12 hours + that remainder. Both steps are on chain with their transactions, below.</p></div>
+  </div>
+  <div class="table draws" id="drawList"><div class="empty">Loading the draws from the chain…</div></div>
+  <details class="draw-how"><summary>Check one yourself</summary>
+    <p>On Robinhood Chain, like every Arbitrum chain, <code>block.number</code> is a recent Ethereum block number and <code>blockhash(n)</code> is a hash the chain derives from its own blocks. To see exactly the hash the bell used, run <code>blockhash(n)</code> as an <code>eth_call</code> at the ring transaction's block on any archive node (that's what this page does). Then:</p>
+    <pre>rand = keccak256(abi.encodePacked(hash, openingNumber, hookAddress))
+next = timePulled + 43200 + (rand % 43200)</pre>
+    <p>If the ring comes later than 10 minutes before that time, the opening moves to 10 minutes after the ring. The randomness comes from block hashes, which the chain's sequencer produces; that's the one party we can't rule out.</p>
+  </details>
+</div></section>
+
 <section class="band" id="checks" data-tab="info"><div class="wrap">
   <div class="opener"><h2>How it was checked</h2><p>What we did to look for bugs before launch, and what is still open. The code and every test are public, so you can check it yourself.</p></div>
   <div class="checks">
@@ -643,7 +668,7 @@ async function loadLive(){
     st.minBurn=num(await callAt(CONFIG.notes,SEL.minBurn));
   }
   try{
-    const logs=await rpc("eth_getLogs",[{address:CONFIG.hook,topics:[BELL_TOPIC],fromBlock:"0x0",toBlock:"latest"}]);
+    const logs=await rpc("eth_getLogs",[{address:CONFIG.hook,topics:[BELL_TOPIC],fromBlock:"0x"+(CONFIG.fromBlock||0).toString(16),toBlock:"latest"}]);
     st.history=logs.slice(-7).map(l=>({n:Number(BigInt(l.topics[1])),t:Number(BigInt("0x"+l.data.slice(2,66)))}));
   }catch(e){st.history=[{n:st.session,t:st.nextOpen}]}
 }
@@ -932,6 +957,75 @@ async function refresh(){
   renderHours();renderCounter();renderNote();if(!live)renderDeeds();tick();
 }
 
+/* keccak256 (Ethereum's hash), small BigInt version: used once per check, speed doesn't matter */
+const KECCAK_RC=["0x1","0x8082","0x800000000000808a","0x8000000080008000","0x808b","0x80000001","0x8000000080008081","0x8000000000008009","0x8a","0x88","0x80008009","0x8000000a","0x8000808b","0x800000000000008b","0x8000000000008089","0x8000000000008003","0x8000000000008002","0x8000000000000080","0x800a","0x800000008000000a","0x8000000080008081","0x8000000000008080","0x80000001","0x8000000080008008"].map(BigInt);
+const KECCAK_ROT=[[0,36,3,41,18],[1,44,10,45,2],[62,6,43,15,61],[28,55,25,21,56],[27,20,39,8,14]];
+function keccak256(bytes){
+  const M=(1n<<64n)-1n,rot=(x,n)=>n===0?x:((x<<BigInt(n))|(x>>BigInt(64-n)))&M;
+  const rate=136,p=new Uint8Array(Math.ceil((bytes.length+1)/rate)*rate);p.set(bytes);p[bytes.length]^=1;p[p.length-1]^=0x80;
+  const s=Array.from({length:5},()=>Array(5).fill(0n));
+  for(let off=0;off<p.length;off+=rate){
+    for(let i=0;i<rate/8;i++){let v=0n;for(let b=7;b>=0;b--)v=(v<<8n)|BigInt(p[off+i*8+b]);s[i%5][Math.floor(i/5)]^=v}
+    for(let r=0;r<24;r++){
+      const C=[0,1,2,3,4].map(x=>s[x][0]^s[x][1]^s[x][2]^s[x][3]^s[x][4]);
+      for(let x=0;x<5;x++){const D=C[(x+4)%5]^rot(C[(x+1)%5],1);for(let y=0;y<5;y++)s[x][y]^=D}
+      const B=Array.from({length:5},()=>Array(5).fill(0n));
+      for(let x=0;x<5;x++)for(let y=0;y<5;y++)B[y][(2*x+3*y)%5]=rot(s[x][y],KECCAK_ROT[x][y]);
+      for(let x=0;x<5;x++)for(let y=0;y<5;y++)s[x][y]=B[x][y]^((~B[(x+1)%5][y]&M)&B[(x+2)%5][y]);
+      s[0][0]^=KECCAK_RC[r];
+    }
+  }
+  let out="0x";for(let i=0;i<4;i++){let v=s[i%5][Math.floor(i/5)];for(let b=0;b<8;b++){out+=(Number(v&255n)).toString(16).padStart(2,"0");v>>=8n}}
+  return out;
+}
+const hexBytes=h=>Uint8Array.from((h.replace(/^0x/,"").match(/../g)||[]).map(b=>parseInt(b,16)));
+/* ---- draws: re-run each opening draw from chain data ---- */
+const PULL_TOPIC="0xf23a74d957aa4eb1b69fd6fdeadbf3928bc7c6f2950226df5416b2051f6666da";
+const blockCache={};
+async function getBlock(n){const k=typeof n==="number"?"0x"+n.toString(16):n;if(!blockCache[k])blockCache[k]=await rpc("eth_getBlockByNumber",[k,false]);return blockCache[k]}
+/* tiny contract that only returns blockhash(x); run as an eth_call at the ring's own block, it sees exactly what the bell saw */
+const PROBE_BLOCKHASH="0x6080604052348015600f57600080fd5b50604051604f380380604f833981016040819052602a916036565b80406000818152602090f35b600060208284031215604757600080fd5b505191905056fe";
+async function blockhashAt(x,blockTag){
+  const r=await fetch("/rpc",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_call",params:[{data:PROBE_BLOCKHASH+x.toString(16).padStart(64,"0")},blockTag]})});
+  const j=await r.json();if(j.error||!/^0x[0-9a-f]{64}$/i.test(j.result||""))throw new Error("no hash");return j.result}
+async function verifyDraw(pull,ring){
+  const S=BigInt(pull.topics[1]),drawBlock=Number(BigInt("0x"+pull.data.slice(2,66)));
+  const drawBase=BigInt(parseInt((await getBlock(parseInt(pull.blockNumber,16))).timestamp,16));
+  const revealTs=BigInt(parseInt((await getBlock(parseInt(ring.blockNumber,16))).timestamp,16));
+  const h=await blockhashAt(drawBlock,ring.blockNumber);
+  const rand=BigInt(keccak256(hexBytes(h.slice(2)+S.toString(16).padStart(64,"0")+CONFIG.hook.slice(2).toLowerCase())));
+  let openAt=drawBase+43200n+rand%43200n;
+  if(openAt<revealTs+600n)openAt=revealTs+600n;
+  const recorded=BigInt("0x"+ring.data.slice(2,66));
+  return{ok:openAt===recorded,openAt,recorded,h,drawBlock,S};
+}
+async function loadDraws(){
+  if(!live)return;
+  try{
+    const logs=await rpc("eth_getLogs",[{address:CONFIG.hook,topics:[[BELL_TOPIC,PULL_TOPIC]],fromBlock:"0x"+(CONFIG.fromBlock||0).toString(16),toBlock:"latest"}]);
+    const rings=logs.filter(l=>l.topics[0]===BELL_TOPIC),pulls=logs.filter(l=>l.topics[0]===PULL_TOPIC);
+    const rows=[];
+    for(const r of rings.slice(-6).reverse()){
+      const n=Number(BigInt(r.topics[1])),t=Number(BigInt("0x"+r.data.slice(2,66)));
+      const when=new Date(t*1000).toISOString().slice(0,16).replace("T"," ")+" UTC";
+      const tx=`<a href="${CONFIG.explorer}/tx/${/^0x[0-9a-fA-F]{64}$/.test(r.transactionHash)?r.transactionHash:""}" target="_blank" rel="noopener">tx</a>`;
+      if(n===1){rows.push(`<div class="tr"><span class="n">#1</span><span class="rd"><b>${when}</b>. Fixed at launch, 12 hours after deploy (${tx}). The random draw starts with opening #2.</span><span class="t">—</span></div>`);continue}
+      const p=pulls.filter(x=>BigInt(x.topics[1])===BigInt(n-1)&&parseInt(x.blockNumber,16)<=parseInt(r.blockNumber,16)).pop();
+      if(!p){rows.push(`<div class="tr"><span class="n">#${n}</span><span class="rd"><b>${when}</b> (${tx})</span><span class="t">—</span></div>`);continue}
+      const ptx=`<a href="${CONFIG.explorer}/tx/${/^0x[0-9a-fA-F]{64}$/.test(p.transactionHash)?p.transactionHash:""}" target="_blank" rel="noopener">pull</a>`;
+      const rtx=`<a href="${CONFIG.explorer}/tx/${/^0x[0-9a-fA-F]{64}$/.test(r.transactionHash)?r.transactionHash:""}" target="_blank" rel="noopener">ring</a>`;
+      let status='<span class="t">checking…</span>',detail="";
+      try{const v=await verifyDraw(p,r);
+        if(v.ok===true){status='<span class="t draw-ok">✓ checked</span>';detail=` Promised Ethereum block ${v.drawBlock}, hash ${v.h.slice(0,10)}…, re-computed in your browser: same time.`}
+        else if(v.ok===false){status='<span class="t draw-bad">✗ mismatch</span>';detail=` Re-computed ${new Date(Number(v.openAt)*1000).toISOString().slice(0,16).replace("T"," ")} UTC.`}
+        else{status='<span class="t">see tx</span>';detail=` Promised Ethereum block ${v.drawBlock}.`}
+      }catch(e){status='<span class="t">couldn\'t check now</span>'}
+      rows.push(`<div class="tr"><span class="n">#${n}</span><span class="rd"><b>${when}</b> (${ptx}, ${rtx}).${detail}</span>${status}</div>`);
+    }
+    $("drawList").innerHTML=rows.join("")||'<div class="empty">No draws yet.</div>';
+  }catch(e){$("drawList").innerHTML='<div class="empty">Can\'t reach the chain right now.</div>'}
+}
+
 /* ---- receipts: read our contracts' event logs straight from the chain ---- */
 const TOPIC={
   buyback:"0x19dce436477c8ec377992306a402bd2728800a3be453520cd9bcf8ef12946325",
@@ -1018,7 +1112,7 @@ if(live){
   const set=(id,v)=>{$(id).textContent=v||"—"};
   set("caToken",CONFIG.token);set("caHook",CONFIG.hook);set("caLocker",CONFIG.locker);set("caShop",CONFIG.shop);set("caDeeds",CONFIG.deeds);set("caNotes",CONFIG.notes);set("caRouter",CONFIG.router);
   if(CONFIG.token)$("uniLink").href=CONFIG.uniswap+"?chain=robinhood&outputCurrency="+CONFIG.token;
-  setInterval(refresh,15000);setInterval(loadDeeds,60000);loadDeeds();loadReceipts();setInterval(loadReceipts,60000);
+  setInterval(refresh,15000);setInterval(loadDeeds,60000);loadDeeds();loadReceipts();setInterval(loadReceipts,60000);loadDraws();setInterval(loadDraws,300000);
 }else{
   $("demo").hidden=false;
   $("demoFlip").addEventListener("click",()=>{st.demoOpen=!st.demoOpen;refresh();quote()});
