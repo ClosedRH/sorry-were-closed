@@ -247,6 +247,11 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
 .amt input{border:0;background:transparent;font:400 clamp(36px,4.4vw,56px)/1.1 "Instrument Sans",sans-serif;letter-spacing:-.02em;color:var(--ink);width:100%;padding:6px 0;font-variant-numeric:tabular-nums}
 .amt span{font-size:20px;color:var(--sub)}
 .lines{display:grid;gap:6px;font-variant-numeric:tabular-nums}
+.wbal{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums}
+.wbal b{font-weight:500;color:var(--ink)}
+.wbal .tab{padding:4px 14px;font-size:14px}
+.lines .slip{align-items:center}
+.slip .tab{padding:3px 11px;font-size:14px;margin-left:6px}
 .lines div{display:flex;justify-content:space-between;gap:16px;font-size:16px}
 .lines div span:first-child{color:var(--sub)}
 .lines .feebig{font-size:22px}
@@ -347,12 +352,14 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
   <div class="reg">
     <form class="till" id="till" novalidate>
       <div class="tabs" role="group" aria-label="Buy or sell"><button class="tab" type="button" id="tabBuy" aria-pressed="true">Buy</button><button class="tab" type="button" id="tabSell" aria-pressed="false">Sell</button></div>
+      <div class="wbal" id="tillBal" hidden><span>In your wallet: <b id="tillEth">0</b> ETH · <b id="tillTok">0</b> $CLOSED</span><button class="tab" type="button" id="maxBtn">Max</button></div>
       <label class="sr" for="amtIn">Amount</label>
       <div class="amt"><input id="amtIn" inputmode="decimal" autocomplete="off" placeholder="0.05" value="0.05"><span id="amtUnit">ETH</span></div>
       <div class="lines">
         <div class="feebig" id="feeLine"><span>Pool fee right now</span><b id="feeNow">—</b></div>
         <div><span>You get about</span><span id="outEst">—</span></div>
-        <div><span>At least (3% slippage)</span><span id="outMin">—</span></div>
+        <div><span>At least (<span id="slipLbl">3</span>% slippage)</span><span id="outMin">—</span></div>
+        <div class="slip" role="group" aria-label="Slippage"><span>Slippage</span><span><button class="tab" type="button" data-slip="99">1%</button><button class="tab" type="button" data-slip="97">3%</button><button class="tab" type="button" data-slip="95">5%</button><button class="tab" type="button" data-slip="90">10%</button></span></div>
       </div>
       <button class="oval" type="submit" id="tradeBtn">Buy $CLOSED</button>
       <p class="msg" id="tradeMsg" aria-live="polite"></p>
@@ -616,7 +623,8 @@ next = timePulled + 43200 + (rand % 43200)</pre>
 /* ---- set these after deployment ---- */
 const CONFIG={rpc:"https://rpc.mainnet.chain.robinhood.com",hook:"0xF08C33803d7718B5a578F8AC4383aEd9E348e880",token:"0xC5d576E656ae3347Da7352D9832b098B990c0F75",locker:"0x95b897D89ef49B7Be669A25A54CE1f79bc7F1dB1",shop:"0xF74987Da50294435a80291c439d70827592bFC47",deeds:"0x3aD6634f9FB1B8A429782e0823770dE61b50d469",notes:"0x93C396FA793A930a0C700449Bad634e17a5E9d20",router:"0xa59952fDefa89f24Bc9d581b648D7fb643888ac4",poolId:"0x2b80a373a30fbb085778fa898a50a4054f70728279d2f67e1e705ba0ea44aaec",fromBlock:128896644,explorer:"https://robinhoodchain.blockscout.com",chainId:4663,
   privyAppId:"cmx73xu3j015p0hl3ww4q6p39",privyBridge:"privy-bridge.js?v=50c6c2",uniswap:"https://app.uniswap.org/swap"};
-const SESSION=3600,FEE_DECAY=120,SIZE_WINDOW=300,HAPPY_LEN=180,SLIP=97n;
+const SESSION=3600,FEE_DECAY=120,SIZE_WINDOW=300,HAPPY_LEN=180;
+let SLIP=97n;try{const v=Number(localStorage.getItem("closed.slip"));if([99,97,95,90].includes(v))SLIP=BigInt(v)}catch(e){}
 const SEL={marketStatus:"0xe0e081d7",totalSupply:"0x18160ddd",feeRecipient:"0x46904840",keeper:"0xaced1661",nextOpen:"0xfd6bacbe",sessionNumber:"0x10c7868f",ringBell:"0xd1df1252",sessionEnd:"0x6ca9ec47",overtimeCost:"0xee07e007",buyOvertime:"0x4c94ff75",tipPot:"0x01646994",gamePot:"0x3f78ae3d",ringAndTip:"0xee097149",guess:"0x4ba4c16b",checkIn:"0x183ff085",approve:"0x095ea7b3",
   happyStart:"0x379dc7ed",happySession:"0x501e3462",guessOf:"0x71f10824",rounds:"0x8c65c81f",claimedG:"0x120aa877",claimG:"0x379607f5",settle:"0x8df82800",openTimeOf:"0xa660e22c",drawBlock:"0xed7dd932",canReveal:"0xa9842610",quoteFee:"0x1b727722",priceH:"0x26a49e37",ownerOf:"0x6352211e",take:"0x978b7c02",claimAll:"0x4e71d92d",owed:"0xdf18e047",earningFrom:"0x89df8987",current:"0x9fa6a6e3",post:"0x4e6c3c95",minBurn:"0xa47c9a2d",
   buy:"0xd6febde8",sell:"0xd3c9727c",quoteBuy:"0x4beb394c",quoteSell:"0xa64190c4",balanceOf:"0x70a08231",allowance:"0xdd62ed3e"};
@@ -845,7 +853,7 @@ function onWallet(s){
   try{s.address?localStorage.setItem("closed.login","1"):localStorage.removeItem("closed.login")}catch(e){}
   const b=$("loginBtn");b.textContent=s.address?short(s.address):"Log in";b.classList.toggle("on",!!s.address);
   $("acctAddr").textContent=s.address||"";$("exportBtn").hidden=!s.embedded;
-  if(!s.address){$("acctPanel").hidden=true;b.setAttribute("aria-expanded","false");st.owed=0n}
+  if(!s.address){$("acctPanel").hidden=true;b.setAttribute("aria-expanded","false");st.owed=0n;$("tillBal").hidden=true}
   if(s.address){loadBalances();loadDeeds()}
   renderDeeds();quote();
 }
@@ -865,6 +873,7 @@ async function loadBalances(){
     wallet.eth=num(await rpc("eth_getBalance",[wallet.addr,"latest"]));
     wallet.tok=CONFIG.token?num(await callAt(CONFIG.token,SEL.balanceOf+addrWord(wallet.addr))):0n;
     $("balEth").textContent=ethFmt(wallet.eth);$("balTok").textContent=tokFmt(wallet.tok);
+    $("tillEth").textContent=ethFmt(wallet.eth);$("tillTok").textContent=tokFmt(wallet.tok);$("tillBal").hidden=false;
     $("fundNote").hidden=wallet.eth>0n;
   }catch(e){}
 }
@@ -965,6 +974,14 @@ $("noteForm").addEventListener("submit",e=>{
 /* ---------------- register ---------------- */
 let side="buy";
 function setSide(s){side=s;$("tabBuy").setAttribute("aria-pressed",String(s==="buy"));$("tabSell").setAttribute("aria-pressed",String(s==="sell"));$("amtUnit").textContent=s==="buy"?"ETH":"$CLOSED";$("amtIn").value=s==="buy"?"0.05":"";$("amtIn").placeholder=s==="buy"?"0.05":"1000000";quote()}
+const weiStr=(w,dp)=>{const neg=w<0n;if(neg)w=0n;const i=w/E18,f=(w%E18).toString().padStart(18,"0").slice(0,dp).replace(/0+$/,"");return f?`${i}.${f}`:`${i}`};
+$("maxBtn").addEventListener("click",()=>{
+  if(side==="buy"){const keep=E18/2000n,v=(wallet.eth||0n)-keep;$("amtIn").value=v>0n?weiStr(v,6):"0"}
+  else $("amtIn").value=weiStr(wallet.tok||0n,18);
+  quote()});
+function setSlip(v,init){SLIP=BigInt(v);try{localStorage.setItem("closed.slip",String(v))}catch(e){}$("slipLbl").textContent=String(100-v);document.querySelectorAll("[data-slip]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.slip)===v)));if(!init)quote()}
+document.querySelectorAll("[data-slip]").forEach(b=>b.addEventListener("click",()=>setSlip(Number(b.dataset.slip))));
+setSlip(Number(SLIP),true);
 $("tabBuy").addEventListener("click",()=>setSide("buy"));$("tabSell").addEventListener("click",()=>setSide("sell"));
 let qTimer,qSeq=0,lastQuote=null;
 $("amtIn").addEventListener("input",()=>{clearTimeout(qTimer);qTimer=setTimeout(quote,350)});
