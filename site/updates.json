@@ -1,0 +1,7 @@
+[
+  {"date":"2026-12-03","title":"Asked Uniswap to route to our pool","text":"Sent the bell hook to Uniswap Labs for routing review. If it is approved, the Uniswap app could send $CLOSED trades to the official pool during opening hours. Review takes time and approval isn't guaranteed."},
+  {"date":"2026-12-03","title":"Hook submitted to Uniswap's public hook list","text":"The bell hook is up for listing in Uniswap's registry of v4 hooks, tagged as a time-gated hook.","link":{"href":"https://github.com/Uniswap/hooklist/pull/12180","label":"Pull request"}},
+  {"date":"2026-12-03","title":"Explorer labels requested","text":"Asked Blockscout to show our logo on the token page and names on the shop's contracts and the keeper bot, so they're easy to recognise in transactions."},
+  {"date":"2026-12-03","title":"Site safety review","text":"A second line-by-line review of the site led to fixes: a stricter RPC proxy, a clock synced to chain time, buttons that lock while a transaction is pending, and security headers. Contracts were not touched (they can't be)."},
+  {"date":"2026-12-03","title":"Launch","text":"Contracts deployed and verified, all 1,000,000,000 $CLOSED placed in the pool, the LP position locked and the pool sealed. First opening set for 22:03 UTC.","link":{"href":"https://github.com/ClosedRH/sorry-were-closed","label":"Source"}}
+]

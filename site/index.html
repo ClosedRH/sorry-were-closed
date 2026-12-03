@@ -98,6 +98,16 @@ h2{margin:0;font:400 clamp(44px,6vw,84px)/.9 "Instrument Serif",Georgia,serif;le
 .table{border-top:1px solid var(--rule)}
 .tr{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:12px 24px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
 .tr .n{color:var(--sub)}
+.log .lg{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:4px 24px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.log .lg .d{color:var(--sub);font-variant-numeric:tabular-nums;padding-top:2px}
+.log .lg h3{margin:0 0 4px;font:500 18px "Instrument Sans",sans-serif}
+.log .lg p{margin:0;color:var(--sub);font-size:16px;max-width:44em}
+.log .lg a{color:var(--cobalt)}
+.log .empty{padding:14px 0;color:var(--sub);border-bottom:1px solid var(--rule)}
+.log-more{margin-top:14px}
+.latest{margin-top:28px;padding-top:16px;border-top:1px solid var(--rule);color:var(--sub);font-size:16px}
+.latest a{color:var(--cobalt)}
+@media(max-width:640px){.log .lg{grid-template-columns:minmax(0,1fr)}}
 .tr .when{font-size:clamp(22px,2.6vw,32px);line-height:1.05}
 .tr .t{white-space:nowrap;color:var(--sub)}
 .tr.next .when{color:var(--cobalt)}
@@ -366,6 +376,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
     <a href="#door"><h3>Note on the door</h3><p>Burn $CLOSED to tape one line to the shop door.</p><span class="go">Play</span></a>
     <a href="#deeds"><h3>Hour deeds</h3><p>Own an hour of the clock and earn when the shop opens in it. Anyone can take it from you.</p><span class="go">Deeds</span></a>
   </div>
+  <p class="latest" id="updLatest" hidden></p>
 </div></section>
 
 <section class="band" id="hours" data-tab="info"><div class="wrap">
@@ -383,6 +394,12 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
     <div class="rule"><span class="k">Burned</span><h3>Fees buy back and burn</h3><p>Every fee paid in $CLOSED is burned. Of fees paid in ETH, 20% buys $CLOSED back and burns it at random times, 50% goes to the development fund, 20% to bell tips and the guessing pot, 10% to the hour deed.</p></div>
     <div class="rule"><span class="k">3 min</span><h3>Surprise happy hour</h3><p>Once per opening, somewhere between minute 10 and 50, the fee drops to 0% for three minutes. Nobody knows when: it is drawn on-chain at the moment it starts.</p></div>
   </div>
+</div></section>
+
+<section class="band" id="updates" data-tab="info"><div class="wrap">
+  <div class="opener"><h2>Back office</h2><p>Small things done around the shop, newest first. The contracts can't change, so this is about the site, listings and tools.</p></div>
+  <div class="table log" id="updList"><div class="empty">Loading the notes…</div></div>
+  <button class="tab log-more" type="button" id="updMore" hidden>Show older notes</button>
 </div></section>
 
 <section class="band plate" id="counter" data-tab="play"><div class="wrap">
@@ -718,6 +735,24 @@ function loadDemo(){
 }
 
 /* render */
+const escH=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let upd=[],updAll=false;
+function renderUpdates(){
+  const list=$("updList");if(!list)return;
+  if(!upd.length){list.innerHTML='<div class="empty">No notes yet.</div>';return}
+  const rows=updAll?upd:upd.slice(0,6);
+  list.innerHTML=rows.map(u=>{
+    const link=(u.link&&/^https:\/\//.test(u.link.href||""))?` <a href="${escH(u.link.href)}" target="_blank" rel="noopener">${escH(u.link.label||"Link")}</a>`:"";
+    return `<div class="lg"><span class="d">${escH(u.date)} UTC</span><div><h3>${escH(u.title)}</h3><p>${escH(u.text)}${link}</p></div></div>`}).join("");
+  const more=$("updMore");if(more)more.hidden=updAll||upd.length<=6;
+  const l=$("updLatest");if(l){l.innerHTML=`Back office, ${escH(upd[0].date)}: ${escH(upd[0].title)}. <a href="#updates">All notes</a>`;l.hidden=false}
+}
+async function loadUpdates(){
+  try{const r=await fetch("updates.json?t="+Math.floor(Date.now()/600000),{cache:"no-store"});const j=await r.json();
+    upd=(Array.isArray(j)?j:[]).filter(u=>u&&u.date&&u.title&&u.text).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)}
+  catch(e){upd=[]}
+  renderUpdates();
+}
 function renderHours(){
   const now=Date.now()/1000;
   $("hoursList").innerHTML=st.history.slice().reverse().map(h=>{
@@ -984,6 +1019,8 @@ function route(){
   if(target)target.scrollIntoView();else if(TABS.includes(h))window.scrollTo(0,0);
 }
 addEventListener("hashchange",route);route();
+loadUpdates();
+{const m=document.getElementById("updMore");if(m)m.addEventListener("click",()=>{updAll=true;renderUpdates()})}
 
 async function refresh(){
   if(live){try{await loadLive()}catch(e){$("plSub").textContent="Can't reach the chain right now. Retrying…"}}
