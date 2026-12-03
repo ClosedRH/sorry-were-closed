@@ -519,9 +519,9 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
     <div class="tr"><span class="n">"High tax" or "tax can change"</span><span class="rd">The pool fee starts at 80% at the bell and falls to 1% within two minutes, and big buys in the first five minutes pay extra. That curve is written into the contract and nobody can raise it. Sells never pay the size surcharge, and wallet transfers have no tax at all.</span></div>
     <div class="tr"><span class="n">"Liquidity not locked"</span><span class="rd">Scanners look for the well-known locker services. Our liquidity sits in its own locker contract with no withdraw function, and the pool is sealed so nobody can add or remove liquidity. The position NFT's owner is the locker address listed under Tokenomics.</span></div>
     <div class="tr"><span class="n">"Owner functions"</span><span class="rd">The deployer had two one-time setup calls, naming the buyback contract and sealing the pool, and both are used up. The development-fund wallet can only change where its own share goes and which wallet runs buybacks. Nobody can mint, blacklist, pause, upgrade, or touch anyone's tokens, the hours or the fees.</span></div>
-    <div class="tr"><span class="n">"Unknown hook"</span><span class="rd">Uniswap v4 hooks are new, and many scanners treat any hook as a risk. Ours is the opening-hours rule itself. Its source is verified on Blockscout and published on GitHub.</span></div>
+    <div class="tr"><span class="n">"Unknown hook"</span><span class="rd">Uniswap v4 hooks are new, and many scanners treat any hook as a risk. Ours is the opening-hours rule itself. Its source is verified as an exact match on <a href="https://repo.sourcify.dev/4663/0xF08C33803d7718B5a578F8AC4383aEd9E348e880" target="_blank" rel="noopener">Sourcify</a>.</span></div>
   </div>
-  <p class="scan-foot">Checked with 163 tests, 1,500 steps of random-action fuzzing and Slither, Trail of Bits' open-source analyzer. No outside audit firm has reviewed it yet. You don't have to take our word for any of this: read the verified source and the Receipts.</p>
+  <p class="scan-foot">Checked with 163 tests, 1,500 steps of random-action fuzzing and Slither, Trail of Bits' open-source analyzer. No outside audit firm has reviewed it yet. You don't have to take our word for any of this: read the source, verified as an exact match on <a href="https://repo.sourcify.dev/4663/0xF08C33803d7718B5a578F8AC4383aEd9E348e880" target="_blank" rel="noopener">Sourcify</a>, and the Receipts.</p>
 </div></section>
 
 <section class="band rcpt" id="receipts" data-tab="tokenomics"><div class="wrap">
@@ -538,17 +538,17 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
 </div></section>
 
 <section class="band ca" id="contract" data-tab="tokenomics"><div class="wrap">
-  <div class="opener"><h2>Contract</h2><p>Robinhood Chain, Uniswap v4, ETH/CLOSED pool. No owner keys, nothing upgradeable.</p></div>
+  <div class="opener"><h2>Contract</h2><p>Robinhood Chain, Uniswap v4, ETH/CLOSED pool. No owner keys, nothing upgradeable. All seven contracts are verified as exact matches on Sourcify: <a href="https://repo.sourcify.dev/4663/0xC5d576E656ae3347Da7352D9832b098B990c0F75" target="_blank" rel="noopener">token</a>, <a href="https://repo.sourcify.dev/4663/0xF08C33803d7718B5a578F8AC4383aEd9E348e880" target="_blank" rel="noopener">bell hook</a>, <a href="https://repo.sourcify.dev/4663/0x95b897D89ef49B7Be669A25A54CE1f79bc7F1dB1" target="_blank" rel="noopener">LP locker</a>.</p></div>
   <div class="addrs">
-    <div class="addr"><span>Token: $CLOSED, 1,000,000,000 at launch, no tax, burnable</span><code id="caToken">Not deployed yet</code><button class="copy" type="button" data-copy="caToken">Copy</button></div>
-    <div class="addr"><span>Bell hook: the opening hours live here</span><code id="caHook">Not deployed yet</code><button class="copy" type="button" data-copy="caHook">Copy</button></div>
-    <div class="addr"><span>LP locker: holds the liquidity forever, runs buyback and burn</span><code id="caLocker">Not deployed yet</code><button class="copy" type="button" data-copy="caLocker">Copy</button></div>
-    <div class="addr"><span>Shop: bell tips, the guessing game, regular badges</span><code id="caShop">Not deployed yet</code><button class="copy" type="button" data-copy="caShop">Copy</button></div>
-    <div class="addr"><span>Hour deeds: 24 NFTs that earn from their hour</span><code id="caDeeds">Not deployed yet</code><button class="copy" type="button" data-copy="caDeeds">Copy</button></div>
-    <div class="addr"><span>Door notes: one burned note per opening</span><code id="caNotes">Not deployed yet</code><button class="copy" type="button" data-copy="caNotes">Copy</button></div>
-    <div class="addr"><span>Register: this site's swap contract, holds nothing</span><code id="caRouter">Not deployed yet</code><button class="copy" type="button" data-copy="caRouter">Copy</button></div>
+    <div class="addr"><span>Token: $CLOSED, 1,000,000,000 at launch, no tax, burnable</span><code id="caToken">0xC5d576E656ae3347Da7352D9832b098B990c0F75</code><button class="copy" type="button" data-copy="caToken">Copy</button></div>
+    <div class="addr"><span>Bell hook: the opening hours live here</span><code id="caHook">0xF08C33803d7718B5a578F8AC4383aEd9E348e880</code><button class="copy" type="button" data-copy="caHook">Copy</button></div>
+    <div class="addr"><span>LP locker: holds the liquidity forever, runs buyback and burn</span><code id="caLocker">0x95b897D89ef49B7Be669A25A54CE1f79bc7F1dB1</code><button class="copy" type="button" data-copy="caLocker">Copy</button></div>
+    <div class="addr"><span>Shop: bell tips, the guessing game, regular badges</span><code id="caShop">0xF74987Da50294435a80291c439d70827592bFC47</code><button class="copy" type="button" data-copy="caShop">Copy</button></div>
+    <div class="addr"><span>Hour deeds: 24 NFTs that earn from their hour</span><code id="caDeeds">0x3aD6634f9FB1B8A429782e0823770dE61b50d469</code><button class="copy" type="button" data-copy="caDeeds">Copy</button></div>
+    <div class="addr"><span>Door notes: one burned note per opening</span><code id="caNotes">0x93C396FA793A930a0C700449Bad634e17a5E9d20</code><button class="copy" type="button" data-copy="caNotes">Copy</button></div>
+    <div class="addr"><span>Register: this site's swap contract, holds nothing</span><code id="caRouter">0xa59952fDefa89f24Bc9d581b648D7fb643888ac4</code><button class="copy" type="button" data-copy="caRouter">Copy</button></div>
     <div class="addr"><span>Bell bot wallet: pays gas to ring the bell and run buybacks. Holds no tokens and can't move the buyback money anywhere else</span><code id="caKeeper">0x68A91186BdEA663783Bcc552659ffAAc6fB4F20b</code><button class="copy" type="button" data-copy="caKeeper">Copy</button></div>
-    <div class="addr"><span>Development fund: the team wallet that receives 50% of ETH pool fees (never $CLOSED) and pays for servers, gas, audits and marketing</span><code id="caCreator">Shown after launch</code><button class="copy" type="button" data-copy="caCreator">Copy</button></div>
+    <div class="addr"><span>Development fund: the team wallet that receives 50% of ETH pool fees (never $CLOSED) and pays for servers, gas, audits and marketing</span><code id="caCreator">0x1e473dEa61AC0c09cD50079791ff3DB9b2ffA2Fe</code><button class="copy" type="button" data-copy="caCreator">Copy</button></div>
   </div>
 </div></section>
 
@@ -557,7 +557,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
 <script>
 {
 /* ---- set these after deployment ---- */
-const CONFIG={rpc:"https://rpc.mainnet.chain.robinhood.com",hook:"",token:"",locker:"",shop:"",deeds:"",notes:"",router:"",poolId:"",fromBlock:0,explorer:"https://robinhoodchain.blockscout.com",chainId:4663,
+const CONFIG={rpc:"https://rpc.mainnet.chain.robinhood.com",hook:"0xF08C33803d7718B5a578F8AC4383aEd9E348e880",token:"0xC5d576E656ae3347Da7352D9832b098B990c0F75",locker:"0x95b897D89ef49B7Be669A25A54CE1f79bc7F1dB1",shop:"0xF74987Da50294435a80291c439d70827592bFC47",deeds:"0x3aD6634f9FB1B8A429782e0823770dE61b50d469",notes:"0x93C396FA793A930a0C700449Bad634e17a5E9d20",router:"0xa59952fDefa89f24Bc9d581b648D7fb643888ac4",poolId:"0x2b80a373a30fbb085778fa898a50a4054f70728279d2f67e1e705ba0ea44aaec",fromBlock:128896644,explorer:"https://robinhoodchain.blockscout.com",chainId:4663,
   privyAppId:"cmx73xu3j015p0hl3ww4q6p39",privyBridge:"privy-bridge.js?v=e2916c",uniswap:"https://app.uniswap.org/swap"};
 const SESSION=3600,FEE_DECAY=120,SIZE_WINDOW=300,HAPPY_LEN=180,SLIP=97n;
 const SEL={totalSupply:"0x18160ddd",feeRecipient:"0x46904840",keeper:"0xaced1661",nextOpen:"0xfd6bacbe",sessionNumber:"0x10c7868f",ringBell:"0xd1df1252",sessionEnd:"0x6ca9ec47",overtimeCost:"0xee07e007",buyOvertime:"0x4c94ff75",tipPot:"0x01646994",gamePot:"0x3f78ae3d",ringAndTip:"0xee097149",guess:"0x4ba4c16b",checkIn:"0x183ff085",approve:"0x095ea7b3",
@@ -596,8 +596,35 @@ $("feeRows").innerHTML=[0,15,30,45,60,90,120].map(t=>{const f=feeAt(t);return `<
 /* chain reads */
 const word=x=>BigInt(x).toString(16).padStart(64,"0");
 const addrWord=a=>a.toLowerCase().replace(/^0x/,"").padStart(64,"0");
-async function rpc(method,params){const r=await fetch(CONFIG.rpc,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});const j=await r.json();if(j.error)throw new Error(j.error.message);return j.result}
-async function rpcBatch(calls){const r=await fetch(CONFIG.rpc,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(calls.map((c,i)=>({jsonrpc:"2.0",id:i,method:"eth_call",params:[c,"latest"]})))});const j=await r.json();const out=[];for(const x of j)out[x.id]=x.error?null:x.result;return out}
+/* the public RPC is load-balanced and some nodes answer with a broken CORS header; on a failure, switch to this site's own /rpc path */
+async function rpcPost(body){
+  // direct first; a request that fails twice goes through this site's /rpc path instead
+  const urls=[CONFIG.rpc,CONFIG.rpc,"/rpc","/rpc"];let last;
+  for(let i=0;i<urls.length;i++){try{const r=await fetch(urls[i],{method:"POST",headers:{"content-type":"application/json"},body});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}catch(e){last=e;await new Promise(f=>setTimeout(f,200*(i+1)))}}
+  throw last}
+async function rpc(method,params){const j=await rpcPost(JSON.stringify({jsonrpc:"2.0",id:1,method,params}));if(j.error)throw new Error(j.error.message);return j.result}
+/* many reads in one eth_call through Multicall3 (deployed on Robinhood Chain); a failed read comes back as null */
+const MC3="0xcA11bde05977b3631167028862bE2a173976CA11";
+const pad64=h=>h.padStart(64,"0");
+function encodeAggregate3(calls){
+  const n=calls.length;const heads=[],tails=[];let off=n*32;
+  for(const c of calls){
+    const data=c.data.slice(2);const len=data.length/2;const padded=data.padEnd(Math.ceil(data.length/64)*64,"0");
+    const t=pad64(c.to.slice(2).toLowerCase())+pad64("1")+pad64((96).toString(16))+pad64(len.toString(16))+padded;
+    heads.push(pad64(off.toString(16)));tails.push(t);off+=t.length/2;
+  }
+  return "0x82ad56cb"+pad64("20")+pad64(n.toString(16))+heads.join("")+tails.join("");
+}
+function decodeAggregate3(hex){
+  const h=hex.slice(2);const w=i=>h.slice(i*64,(i+1)*64);const at=b=>parseInt(h.slice(b*2,b*2+64),16);
+  const base=at(0);const n=at(base);const start=base+32;const out=[];
+  for(let i=0;i<n;i++){
+    const t=start+at(start+i*32);const ok=at(t)===1;const bo=t+at(t+32);const len=at(bo);
+    out.push(ok?"0x"+h.slice((bo+32)*2,(bo+32+len)*2):null);
+  }
+  return out;
+}
+async function rpcBatch(calls){return decodeAggregate3(await rpc("eth_call",[{to:MC3,data:encodeAggregate3(calls)},"latest"]))}
 const callAt=(to,data,from)=>rpc("eth_call",[from?{to,data,from}:{to,data},"latest"]);
 const call=data=>callAt(CONFIG.hook,data);
 const num=h=>BigInt(h&&h!=="0x"?h:"0x0");
@@ -727,6 +754,7 @@ function loadBridge(){
   if(window.closedWallet)return Promise.resolve();
   if(loadBridge.p)return loadBridge.p;
   window.CLOSED_PRIVY={appId:CONFIG.privyAppId,rpc:CONFIG.rpc};
+  window.CLOSED_PRIVY={rpc:location.origin+"/rpc"};
   loadBridge.p=new Promise((res,rej)=>{const s=document.createElement("script");s.src=CONFIG.privyBridge;s.async=true;s.onload=()=>{if(!window.closedWallet){loadBridge.p=null;rej(new Error("couldn't start. Reload the page and try again"));return}window.closedWallet.onChange(onWallet);res()};s.onerror=()=>{loadBridge.p=null;rej(new Error("Couldn't load the login. Check your connection."))};document.head.appendChild(s)});
   return loadBridge.p;
 }

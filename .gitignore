@@ -13,3 +13,4 @@ x_tokens.json
 key.hex
 state.json
 bot/config.json
+contracts/broadcast/

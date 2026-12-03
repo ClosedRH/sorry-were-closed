@@ -98,8 +98,9 @@ contract Deploy is Script {
     }
 
     function _env() internal view returns (Env memory e) {
-        e.pk = vm.envUint("PRIVATE_KEY");
-        e.deployer = vm.addr(e.pk);
+        // 키는 PRIVATE_KEY 대신 forge 키스토어(--account)로도 쓸 수 있다: 그때는 DEPLOYER 에 주소를 넣는다
+        e.pk = vm.envOr("PRIVATE_KEY", uint256(0));
+        e.deployer = e.pk != 0 ? vm.addr(e.pk) : vm.envAddress("DEPLOYER");
         e.manager = IPoolManager(vm.envAddress("POOL_MANAGER"));
         e.posm = IPositionManager(vm.envAddress("POSITION_MANAGER"));
         e.permit2 = vm.envAddress("PERMIT2");
@@ -126,7 +127,8 @@ contract Deploy is Script {
 
     function run() external {
         Env memory e = _env();
-        vm.startBroadcast(e.pk);
+        if (e.pk != 0) vm.startBroadcast(e.pk);
+        else vm.startBroadcast(e.deployer);
 
         // 1) 토큰
         SorryWereClosed token = new SorryWereClosed(e.deployer);

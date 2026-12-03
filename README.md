@@ -54,6 +54,25 @@ node test/selcheck.js                 # bot/site selectors match the ABIs
 
 `contracts/script/Deploy.s.sol` (Foundry). It deploys token, hook (address mined with CREATE2), pool, shop, deeds, notes, locker and router, mints the whole supply into the locked LP, seals liquidity and burns rounding dust. Required env vars are listed at the top of the script.
 
+
+## Deployed on Robinhood Chain (chain id 4663)
+
+| Contract | Address |
+|---|---|
+| CLOSED token | `0xC5d576E656ae3347Da7352D9832b098B990c0F75` |
+| RandomBellHook | `0xF08C33803d7718B5a578F8AC4383aEd9E348e880` |
+| ClosedLpLocker | `0x95b897D89ef49B7Be669A25A54CE1f79bc7F1dB1` |
+| ClosedShop | `0xF74987Da50294435a80291c439d70827592bFC47` |
+| HourDeeds | `0x3aD6634f9FB1B8A429782e0823770dE61b50d469` |
+| DoorNotes | `0x93C396FA793A930a0C700449Bad634e17a5E9d20` |
+| ClosedRouter (the site's register) | `0xa59952fDefa89f24Bc9d581b648D7fb643888ac4` |
+| Development fund (fee recipient) | `0x1e473dEa61AC0c09cD50079791ff3DB9b2ffA2Fe` |
+| Bell bot (keeper, gas only) | `0x68A91186BdEA663783Bcc552659ffAAc6fB4F20b` |
+
+- Liquidity: Uniswap v4 position NFT #4416049, held and locked by ClosedLpLocker; the pool is sealed.
+- All seven contracts are verified as exact matches on Sourcify: `https://repo.sourcify.dev/4663/<address>`.
+- The deploy script's `lock` step used the LP NFT id from its simulation, and other mints landed first, so that one transaction reverted. The last four steps (lock #4416049, seal, router, dust burn) were then sent by hand from the deployer. All of it is on chain.
+
 ## Known limits
 
 See `docs/known-limits.md`. In short: randomness comes from block hashes (the chain's sequencer can influence it); a separate pool without this hook could trade at any hour; the keeper bot is trusted for buyback timing.
