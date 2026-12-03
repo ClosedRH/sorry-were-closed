@@ -531,7 +531,8 @@ next = timePulled + 43200 + (rand % 43200)</pre>
     <ul>
       <li>No outside audit yet: our own tests, fuzzing and Slither only.</li>
       <li>Only the official pool keeps shop hours. Any other $CLOSED pool isn't ours.</li>
-      <li>Opening times use the chain's block hashes for randomness.</li>
+      <li>Opening times use the chain's block hashes for randomness, which the chain's sequencer produces. Every draw is re-checked under <a href="#draws">How each opening was drawn</a>.</li>
+      <li>The happy hour draw can be worked out a few seconds ahead, so a fast bot can trigger it at a second it likes and sometimes pull it earlier in the hour. It still lasts 3 minutes and happens once per opening.</li>
     </ul>
     <p class="note" id="repoNote">Source, tests and the bell bot: <a href="https://github.com/ClosedRH/sorry-were-closed" target="_blank" rel="noopener">github.com/ClosedRH/sorry-were-closed</a>.</p>
   </div>
