@@ -331,6 +331,108 @@ def announce(text, x_text=None, st=None):
             log.warning("telegram failed: %s", type(e).__name__)
 
 
+# ---- closing receipt ----
+TOKEN = CFG.get("token", "0xC5d576E656ae3347Da7352D9832b098B990c0F75")
+POOL_MANAGER = CFG.get("pool_manager", "0x8366a39cc670b4001a1121b8f6a443a643e40951")
+POOL_ID = CFG.get("pool_id", "0x2b80a373a30fbb085778fa898a50a4054f70728279d2f67e1e705ba0ea44aaec")
+T_SWAP = "0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f"
+T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+T_BUYBACK = "0x19dce436477c8ec377992306a402bd2728800a3be453520cd9bcf8ef12946325"
+ZERO_TOPIC = "0x" + "0" * 64
+LOG_CHUNK = 2500
+
+
+def block_at(ts):
+    """Last block with timestamp <= ts (binary search on chain time)."""
+    hi = int(rpc("eth_blockNumber", []), 16)
+    lo = max(0, hi - 2_000_000)
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        t = int(rpc("eth_getBlockByNumber", [hex(mid), False])["timestamp"], 16)
+        if t <= ts:
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+
+
+def get_logs(address, topics, frm, to):
+    out = []
+    a = frm
+    while a <= to:
+        b = min(a + LOG_CHUNK - 1, to)
+        out += rpc("eth_getLogs", [{"address": address, "topics": topics, "fromBlock": hex(a), "toBlock": hex(b)}])
+        a = b + 1
+    return out
+
+
+def _s128(x):
+    return x - (1 << 256) if x >> 255 else x
+
+
+def session_receipt(start_ts, end_ts, keeper=""):
+    """Facts for one session, read from chain logs only."""
+    b0, b1 = block_at(start_ts - 1) + 1, block_at(end_ts)
+    swaps = get_logs(POOL_MANAGER, [T_SWAP, POOL_ID], b0, b1)
+    vol, buys, sells, trades = 0, 0, 0, 0
+    wallets, senders = set(), {}
+    for lg in swaps[:300]:
+        h = lg["transactionHash"]
+        if h not in senders:
+            try:
+                senders[h] = rpc("eth_getTransactionByHash", [h])["from"].lower()
+            except Exception:  # noqa: BLE001
+                senders[h] = ""
+        if keeper and senders[h] == keeper.lower():
+            continue  # the bot's own buybacks are reported separately
+        w = words(lg["data"])
+        a0 = _s128(w[0])  # ETH side from the swapper's view: negative = ETH paid in (a buy)
+        vol += abs(a0)
+        trades += 1
+        if a0 < 0:
+            buys += 1
+        else:
+            sells += 1
+        if senders[h]:
+            wallets.add(senders[h])
+    burned = sum(int(lg["data"], 16) for lg in get_logs(TOKEN, [T_TRANSFER, None, ZERO_TOPIC], b0, b1))
+    bb_eth = bb_tok = 0
+    if CFG.get("locker"):
+        for lg in get_logs(CFG["locker"], [T_BUYBACK], b0, b1):
+            w = words(lg["data"])
+            bb_eth += w[0]
+            bb_tok += w[1]
+    return {"trades": trades, "buys": buys, "sells": sells, "wallets": len(wallets), "vol": vol,
+            "burned": burned, "bb_eth": bb_eth, "bb_tok": bb_tok}
+
+
+def _tok(w):
+    return f"{w / 1e18:,.0f}"
+
+
+def receipt_texts(n, r, happy):
+    hh = (dt.datetime.fromtimestamp(happy, dt.timezone.utc).strftime("%H:%M UTC") if happy else None)
+    if r["trades"] == 0:
+        tg = (f"🧾 Shop #{n} receipt: a quiet one. No trades this time.\n"
+              f"Burned during the session: {_tok(r['burned'])} $CLOSED.\n"
+              f"The next opening is being drawn now.")
+        x = f"🧾 Shop #{n} closed without a single trade. A quiet hour. Next opening is being drawn now 🔔"
+        return tg, x
+    lines = [f"🧾 Shop #{n} receipt",
+             f"{r['trades']} trade{'s' if r['trades'] != 1 else ''} ({r['buys']} buy{'s' if r['buys'] != 1 else ''}, {r['sells']} sell{'s' if r['sells'] != 1 else ''}) from {r['wallets']} wallet{'s' if r['wallets'] != 1 else ''}",
+             f"Volume: {r['vol'] / 1e18:.4f} ETH",
+             f"Burned: {_tok(r['burned'])} $CLOSED" + (f", {_tok(r['bb_tok'])} of it from buybacks" if r['bb_tok'] else ""),
+             f"Happy hour: {hh}" if hh else "Happy hour: didn't show up this time",
+             "The next opening is being drawn now. Every buyback and burn: sorrywereclosed.xyz/#receipts"]
+    tg = "\n".join(lines)
+    x = _pick("x_receipt", [
+        f"🧾 Shop #{n} receipt\n\n{r['trades']} trade{'s' if r['trades'] != 1 else ''}, {r['wallets']} wallet{'s' if r['wallets'] != 1 else ''}\n{r['vol'] / 1e18:.4f} ETH volume\n{_tok(r['burned'])} $CLOSED burned 🔥\n\nNext opening is being drawn now 🔔",
+        f"🧾 Shop #{n} is closed. Today's till:\n\n{r['trades']} trade{'s' if r['trades'] != 1 else ''} from {r['wallets']} wallet{'s' if r['wallets'] != 1 else ''}\n{_tok(r['burned'])} $CLOSED burned\n\nThe bell decides when we open next.",
+        f"🧾 Counting the till at Shop #{n}:\n\n{r['vol'] / 1e18:.4f} ETH traded, {r['trades']} trade{'s' if r['trades'] != 1 else ''}\n🔥 {_tok(r['burned'])} $CLOSED burned\n\nNext opening coming up 🔔",
+    ])
+    return tg, x
+
+
 class Ringer:
     def __init__(self):
         key = open(os.path.join(HOME, "key.hex")).read().strip()
@@ -357,7 +459,7 @@ class Ringer:
         nonce = int(rpc("eth_getTransactionCount", [self.acct.address, "pending"]), 16)
         signed = self.acct.sign_transaction({
             "to": to, "data": data, "value": 0, "chainId": CFG["chain_id"],
-            "nonce": nonce, "gas": int(gas * 1.3) + 5000, "gasPrice": int(price * 1.2) + 1,
+            "nonce": nonce, "gas": int(gas * 1.3) + 5000 + (80000 if label.startswith("drawHappy") else 0), "gasPrice": int(price * 1.2) + 1,
         })
         raw = signed.raw_transaction.hex()
         h = rpc("eth_sendRawTransaction", [raw if raw.startswith("0x") else "0x" + raw])
@@ -408,6 +510,8 @@ def step(st, ringer):
                 st["happy_poked"] = [m["session"], slot]
                 ringer.send(CFG["hook"], SEL["drawHappy"], f"drawHappy(slot {slot})")
                 m = read_market()
+        if m["happy"]:
+            st["last_happy"] = {str(m["session"]): m["happy"]}
         if m["happy"] and m["happy"] <= m["now"] < m["happy"] + HAPPY_LEN and "happy" not in sent:
             left = max(1, (m["happy"] + HAPPY_LEN - m["now"] + 59) // 60)
             announce(tg_happy(m['session'], left),
@@ -426,6 +530,24 @@ def step(st, ringer):
     if CFG.get("locker") and m["needsBell"] and st.get("closing_collect") != nxt:
         st["closing_collect"] = nxt
         ringer.send(CFG["locker"], SEL["collectFees"], "collectFees(close)")
+
+    # closing receipt, once per session, from chain logs
+    if m["needsBell"] and st.get("receipt_for") != m["session"] and st.get("receipt_tries", [0, 0])[0] == m["session"] and st["receipt_tries"][1] >= 3:
+        st["receipt_for"] = m["session"]  # gave up after 3 tries
+    if m["needsBell"] and st.get("receipt_for") != m["session"]:
+        tries = st.get("receipt_tries", [m["session"], 0])
+        if tries[0] != m["session"]:
+            tries = [m["session"], 0]
+        tries[1] += 1
+        st["receipt_tries"] = tries
+        try:
+            r = session_receipt(nxt, m["end"], ringer.acct.address)
+            log.info("receipt %s", r)
+            tg, x = receipt_texts(m["session"], r, m.get("happy") or st.get("last_happy", {}).get(str(m["session"])))
+            announce(tg, x_text=x, st=st)
+            st["receipt_for"] = m["session"]
+        except Exception as e:  # noqa: BLE001
+            log.warning("receipt failed (try %d): %s: %s", tries[1], type(e).__name__, e)
 
     # ring the bell
     # two steps: 1) pull (commits to a future block hash), 2) reveal once that block has passed
