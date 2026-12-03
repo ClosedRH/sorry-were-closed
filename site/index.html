@@ -1195,7 +1195,7 @@ async function loadReceipts(){
     $("rcBuyEth").textContent=ethFmt(buyEth);$("rcPaid").textContent=ethFmt(paid);
     const top=rows.filter(([l,d])=>l.topics[0]!==TOPIC.fees||rows.length<12).slice(0,25);
     await stamp(top.map(r=>r[0]));
-    $("rcEvents").innerHTML=top.length?top.map(([l,d])=>`<div class="tr"><span class="n">${l.t?ago(l.t):""}</span><span class="rd">${txLink(l.transactionHash,d.txt.replace(/[<>&"]/g,""))}</span><span class="t"></span></div>`).join(""):'<div class="empty">Nothing yet. The first buyback comes a few minutes after the first opening.</div>';
+    $("rcEvents").innerHTML=top.length?top.map(([l,d])=>`<div class="tr"><span class="n">${l.t?ago(l.t):""}</span><span class="rd">${txLink(l.transactionHash,escH(d.txt))}</span><span class="t"></span></div>`).join(""):'<div class="empty">Nothing yet. The first buyback comes a few minutes after the first opening.</div>';
   }catch(e){$("rcEvents").innerHTML='<div class="empty">Can\'t reach the chain right now.</div>'}
   if(!CONFIG.poolId)return;
   try{
