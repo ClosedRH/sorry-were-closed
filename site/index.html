@@ -508,7 +508,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
       <li>Only the official pool keeps shop hours. Any other $CLOSED pool isn't ours.</li>
       <li>Opening times use the chain's block hashes for randomness.</li>
     </ul>
-    <p class="note" id="repoNote">Source and tests: published on GitHub at launch.</p>
+    <p class="note" id="repoNote">Source, tests and the bell bot: <a href="https://github.com/ClosedRH/sorry-were-closed" target="_blank" rel="noopener">github.com/ClosedRH/sorry-were-closed</a>.</p>
   </div>
 </div></section>
 
@@ -519,7 +519,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
     <div class="tr"><span class="n">"High tax" or "tax can change"</span><span class="rd">The pool fee starts at 80% at the bell and falls to 1% within two minutes, and big buys in the first five minutes pay extra. That curve is written into the contract and nobody can raise it. Sells never pay the size surcharge, and wallet transfers have no tax at all.</span></div>
     <div class="tr"><span class="n">"Liquidity not locked"</span><span class="rd">Scanners look for the well-known locker services. Our liquidity sits in its own locker contract with no withdraw function, and the pool is sealed so nobody can add or remove liquidity. The position NFT's owner is the locker address listed under Tokenomics.</span></div>
     <div class="tr"><span class="n">"Owner functions"</span><span class="rd">The deployer had two one-time setup calls, naming the buyback contract and sealing the pool, and both are used up. The development-fund wallet can only change where its own share goes and which wallet runs buybacks. Nobody can mint, blacklist, pause, upgrade, or touch anyone's tokens, the hours or the fees.</span></div>
-    <div class="tr"><span class="n">"Unknown hook"</span><span class="rd">Uniswap v4 hooks are new, and many scanners treat any hook as a risk. Ours is the opening-hours rule itself. Its source is verified as an exact match on <a href="https://repo.sourcify.dev/4663/0xF08C33803d7718B5a578F8AC4383aEd9E348e880" target="_blank" rel="noopener">Sourcify</a>.</span></div>
+    <div class="tr"><span class="n">"Unknown hook"</span><span class="rd">Uniswap v4 hooks are new, and many scanners treat any hook as a risk. Ours is the opening-hours rule itself. Its source is verified as an exact match on <a href="https://repo.sourcify.dev/4663/0xF08C33803d7718B5a578F8AC4383aEd9E348e880" target="_blank" rel="noopener">Sourcify</a> and public on <a href="https://github.com/ClosedRH/sorry-were-closed" target="_blank" rel="noopener">GitHub</a>.</span></div>
   </div>
   <p class="scan-foot">Checked with 163 tests, 1,500 steps of random-action fuzzing and Slither, Trail of Bits' open-source analyzer. No outside audit firm has reviewed it yet. You don't have to take our word for any of this: read the source, verified as an exact match on <a href="https://repo.sourcify.dev/4663/0xF08C33803d7718B5a578F8AC4383aEd9E348e880" target="_blank" rel="noopener">Sourcify</a>, and the Receipts.</p>
 </div></section>
@@ -552,7 +552,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
   </div>
 </div></section>
 
-<footer><span>Sorry We're Closed ($CLOSED). A memecoin with no utility and strict opening hours.</span><span class="social"><a href="https://x.com/ClosedRH" rel="noopener" target="_blank">X @ClosedRH</a> · <a href="https://t.me/ClosedRH" rel="noopener" target="_blank">Telegram (opening times)</a></span><span>Not financial advice. It's a door sign.</span></footer>
+<footer><span>Sorry We're Closed ($CLOSED). A memecoin with no utility and strict opening hours.</span><span class="social"><a href="https://x.com/ClosedRH" rel="noopener" target="_blank">X @ClosedRH</a> · <a href="https://t.me/ClosedRH" rel="noopener" target="_blank">Telegram (opening times)</a> · <a href="https://github.com/ClosedRH/sorry-were-closed" rel="noopener" target="_blank">GitHub</a></span><span>Not financial advice. It's a door sign.</span></footer>
 
 <script>
 {
