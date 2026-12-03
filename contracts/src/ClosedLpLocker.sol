@@ -66,8 +66,8 @@ contract ClosedLpLocker is IERC721Receiver, IUnlockCallback {
     IPositionManager public immutable positionManager;
     IPoolManager public immutable poolManager;
     address public immutable launcher;
-    uint256 public immutable creatorBps; // 수수료 중 크리에이터 몫 (예: 4000 = 40%)
-    uint256 public immutable buybackBps; // 수수료 중 바이백 몫 (예: 4000 = 40%)
+    uint256 public immutable creatorBps; // ETH 수수료 중 개발 펀드 몫 (예: 5000 = 50%)
+    uint256 public immutable buybackBps; // ETH 수수료 중 바이백 몫 (예: 2000 = 20%)
     address public immutable shop; // 나머지 ETH 몫을 받는 ClosedShop
     address public immutable deeds; // 시간 증서 컨트랙트
     uint256 public immutable deedsBps; // 수수료 중 시간 증서 몫 (예: 1000 = 10%)
@@ -203,8 +203,9 @@ contract ClosedLpLocker is IERC721Receiver, IUnlockCallback {
         uint256 ethBuyback = ethGot * buybackBps / BPS;
         uint256 ethDeeds = ethGot * deedsBps / BPS;
         uint256 ethShop = ethGot - ethCreator - ethBuyback - ethDeeds;
-        uint256 tokCreator = tokGot * creatorBps / BPS;
-        uint256 tokBurn = tokGot - tokCreator;
+        // CLOSED 로 들어온 수수료는 전부 소각 (개발 펀드는 토큰을 받지 않는다)
+        uint256 tokCreator = 0;
+        uint256 tokBurn = tokGot;
 
         if (ethCreator > 0) {
             // 받는 쪽이 거부해도 수령 전체가 멈추지 않게, 실패하면 쌓아 두고 나중에 찾아가게 한다
@@ -216,7 +217,6 @@ contract ClosedLpLocker is IERC721Receiver, IUnlockCallback {
             (bool ok2,) = shop.call{value: ethShop}("");
             if (!ok2) revert EthSendFailed();
         }
-        if (tokCreator > 0 && !token.transfer(feeRecipient, tokCreator)) revert TokenSendFailed();
         if (tokBurn > 0) {
             token.burn(tokBurn);
             totalBurned += tokBurn;

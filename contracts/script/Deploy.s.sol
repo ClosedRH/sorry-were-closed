@@ -26,12 +26,12 @@ pragma solidity ^0.8.26;
                         예: 3 ETH -> 196600, 5 ETH -> 191400, 10 ETH -> 184400
       MAX_BUY_ETH       개장 후 5분 동안 추가 수수료 없이 살 수 있는 1회 ETH 한도 (wei)
       FEE_RECIPIENT     LP 수수료 받을 지갑 (비우면 배포 지갑)
-      CREATOR_BPS       수수료 중 크리에이터 몫 (비우면 3000 = 30%)
+      CREATOR_BPS       ETH 수수료 중 개발 펀드 몫 (비우면 5000 = 50%). CLOSED 수수료는 전부 소각
       DEEDS_BPS         수수료 중 시간 증서 몫 (비우면 1000 = 10%)
       DEED_START / DEED_FLOOR  시간 증서 첫 가격 / 바닥가, 소각되는 CLOSED (비우면 5M / 500k).
                         뺏을 때마다 다음 가격은 낸 값 x1.2, 7일마다 절반
       NOTE_MIN          문 메모 최소 소각량 (비우면 100,000 CLOSED)
-      BUYBACK_BPS       수수료 중 바이백 몫 (비우면 4000 = 40%). 나머지는 shop (팁 + 게임 상금)
+      BUYBACK_BPS       ETH 수수료 중 바이백 몫 (비우면 2000 = 20%). 나머지는 shop (팁 + 게임 상금)
       TIP_WEI           종지기 팁 (비우면 0.0002 ETH)
       ENTRY_COST        개장 시각 맞히기 참가비, 소각되는 CLOSED (비우면 100,000)
       MIN_HOLD          단골 출석에 필요한 최소 보유량 (비우면 1,000,000 CLOSED)
@@ -107,12 +107,12 @@ contract Deploy is Script {
         e.startTick = int24(vm.envInt("START_TICK"));
         e.maxBuyEth = vm.envUint("MAX_BUY_ETH");
         e.feeRecipient = vm.envOr("FEE_RECIPIENT", e.deployer);
-        e.creatorBps = vm.envOr("CREATOR_BPS", uint256(3000));
+        e.creatorBps = vm.envOr("CREATOR_BPS", uint256(5000));
         e.deedsBps = vm.envOr("DEEDS_BPS", uint256(1000));
         e.deedStart = vm.envOr("DEED_START", uint256(5_000_000 ether));
         e.deedFloor = vm.envOr("DEED_FLOOR", uint256(500_000 ether));
         e.noteMin = vm.envOr("NOTE_MIN", uint256(100_000 ether));
-        e.buybackBps = vm.envOr("BUYBACK_BPS", uint256(4000));
+        e.buybackBps = vm.envOr("BUYBACK_BPS", uint256(2000));
         e.tipWei = vm.envOr("TIP_WEI", uint256(0.0002 ether));
         e.entryCost = vm.envOr("ENTRY_COST", uint256(100_000 ether));
         e.minHold = vm.envOr("MIN_HOLD", uint256(1_000_000 ether));

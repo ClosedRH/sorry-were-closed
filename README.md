@@ -4,7 +4,7 @@ A memecoin on Robinhood Chain that trades for **one random hour a day**. The res
 
 Site: https://sorrywereclosed.xyz · X: [@ClosedRH](https://x.com/ClosedRH)
 
-Everything that matters is enforced by the contracts in `contracts/src`. Nobody, the creator included, can change the hours, the fees, or the locked liquidity after deployment. There is no owner and nothing is upgradeable.
+Everything that matters is enforced by the contracts in `contracts/src`. Nobody, the team included, can change the hours, the fees, or the locked liquidity after deployment. There is no owner and nothing is upgradeable.
 
 ## How it works
 
@@ -17,7 +17,7 @@ Everything that matters is enforced by the contracts in `contracts/src`. Nobody,
 | All 1,000,000,000 CLOSED went into one single-sided LP position at launch. The position NFT sits in a locker with no function to remove liquidity or move the NFT. | `ClosedLpLocker` |
 | After launch, adding liquidity to the pool is sealed for everyone (prevents just-in-time liquidity from taking holders' fees). | `sealLiquidity`, `_beforeAddLiquidity` |
 | Fees from the first two minutes of each opening go 100% to holders: ETH to buyback and burn, CLOSED burned. | `collectFees` |
-| Regular 1% fees: 40% buyback and burn, 30% creator, 20% tips and guessing pot, 10% hour deeds. | `_split` |
+| Regular 1% fees paid in ETH: 50% development fund, 20% buyback and burn, 20% tips and guessing pot, 10% hour deeds. Fees paid in CLOSED: 100% burned (the team never receives CLOSED). | `_split` |
 
 ### Utilities
 - **Overtime** — burn CLOSED to extend the opening by 5 minutes (cost doubles, max 6). `RandomBellHook.buyOvertime`

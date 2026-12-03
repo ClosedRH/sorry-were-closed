@@ -215,6 +215,8 @@ def announce(text, x_text=None, st=None):
     if x_text and XP is not None and st is not None:
         XP.post(x_text, st)
     tok, chat = ENV.get("TG_TOKEN"), ENV.get("TG_CHAT")
+    if text.startswith("⚠️"):  # operations warnings go to the owner, never to the public channel
+        chat = ENV.get("TG_ADMIN_CHAT")
     if tok and chat:
         try:
             requests.post(f"https://api.telegram.org/bot{tok}/sendMessage",

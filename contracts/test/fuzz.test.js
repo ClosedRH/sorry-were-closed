@@ -56,7 +56,7 @@ function compilePermit2(){
  const notes=await dep(get('src/DoorNotes.sol','DoorNotes'),hookAddr,await token.getAddress(),NOTE_MIN);
  const router=await dep(get('src/ClosedRouter.sol','ClosedRouter'),await manager.getAddress(),await token.getAddress(),hookAddr);
  const L=get('src/ClosedLpLocker.sol','ClosedLpLocker');
- const locker=await new ethers.ContractFactory(L.abi,L.bytecode,signer).deploy(await posm.getAddress(),await manager.getAddress(),feeTo,await keeper.getAddress(),await shop.getAddress(),await deeds.getAddress(),3000,4000,1000,ethers.parseEther('0.05'));gasUsed+=(await locker.deploymentTransaction().wait()).gasUsed;
+ const locker=await new ethers.ContractFactory(L.abi,L.bytecode,signer).deploy(await posm.getAddress(),await manager.getAddress(),feeTo,await keeper.getAddress(),await shop.getAddress(),await deeds.getAddress(),5000,2000,1000,ethers.parseEther('0.05'));gasUsed+=(await locker.deploymentTransaction().wait()).gasUsed;
  ok(await reverts(hook.connect(trader).setBuybacker(await locker.getAddress(),G)),'배포자 아닌 사람의 바이백 주소 지정 거부');
  await track(hook.setBuybacker(await locker.getAddress()));
  ok(await reverts(hook.setBuybacker(me,G)),'바이백 주소 재지정 거부');
@@ -122,6 +122,7 @@ function compilePermit2(){
    inv((await ethBal(dA))===owed,`deeds ETH ${await ethBal(dA)} != owed ${owed}`);
    inv((await ethBal(sA))>=(await shop.tipPot())+(await shop.gamePot()),'shop pots exceed balance');
    inv((await ethBal(lA))===(await locker.buybackBalance())+(await locker.creatorOwed()),'locker accounting');
+   inv((await token.balanceOf(feeTo))===0n,'development fund received CLOSED');
    const sup=await token.totalSupply();inv(sup<=lastSupply,'supply increased');lastSupply=sup;
    const sn=Number(await hook.sessionNumber());
    if(Number(await hook.happySession())===sn&&(await hook.happyStart())>0n){happyBySession[sn]=happyBySession[sn]||String(await hook.happyStart());inv(happyBySession[sn]===String(await hook.happyStart()),'happy hour changed within a session')}

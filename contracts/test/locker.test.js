@@ -56,7 +56,7 @@ function compilePermit2(){
  const notes=await dep(get('src/DoorNotes.sol','DoorNotes'),hookAddr,await token.getAddress(),NOTE_MIN);
  const router=await dep(get('src/ClosedRouter.sol','ClosedRouter'),await manager.getAddress(),await token.getAddress(),hookAddr);
  const L=get('src/ClosedLpLocker.sol','ClosedLpLocker');
- const locker=await new ethers.ContractFactory(L.abi,L.bytecode,signer).deploy(await posm.getAddress(),await manager.getAddress(),feeTo,await keeper.getAddress(),await shop.getAddress(),await deeds.getAddress(),3000,4000,1000,ethers.parseEther('0.05'));gasUsed+=(await locker.deploymentTransaction().wait()).gasUsed;
+ const locker=await new ethers.ContractFactory(L.abi,L.bytecode,signer).deploy(await posm.getAddress(),await manager.getAddress(),feeTo,await keeper.getAddress(),await shop.getAddress(),await deeds.getAddress(),5000,2000,1000,ethers.parseEther('0.05'));gasUsed+=(await locker.deploymentTransaction().wait()).gasUsed;
  ok(await reverts(hook.connect(trader).setBuybacker(await locker.getAddress(),G)),'배포자 아닌 사람의 바이백 주소 지정 거부');
  await track(hook.setBuybacker(await locker.getAddress()));
  ok(await reverts(hook.setBuybacker(me,G)),'바이백 주소 재지정 거부');
@@ -136,11 +136,11 @@ function compilePermit2(){
  const shopBal=BigInt(await rpc('eth_getBalance',[await shop.getAddress(),'latest']));
  const H1=Math.floor(firstOpen/3600)%24,deedBal=BigInt(await rpc('eth_getBalance',[await deeds.getAddress(),'latest']));
  const totalEth=Number(ethers.formatEther(eth+vault+shopBal+deedBal));
- ok(eth>0n&&vault>0n&&tok>0n&&burnt0>0n,`수수료 수령: 크리에이터 ${ethers.formatEther(eth)} ETH + ${Number(ethers.formatEther(tok)).toLocaleString('en',{maximumFractionDigits:0})} CLOSED, 바이백 금고 ${ethers.formatEther(vault)} ETH, 즉시 소각 ${Number(ethers.formatEther(burnt0)).toLocaleString('en',{maximumFractionDigits:0})} CLOSED`);
+ ok(eth>0n&&vault>0n&&tok===0n&&burnt0>0n,`수수료 수령: 개발 펀드 ${ethers.formatEther(eth)} ETH + ${Number(ethers.formatEther(tok)).toLocaleString('en',{maximumFractionDigits:0})} CLOSED, 바이백 금고 ${ethers.formatEther(vault)} ETH, 즉시 소각 ${Number(ethers.formatEther(burnt0)).toLocaleString('en',{maximumFractionDigits:0})} CLOSED`);
  const near=(a,b)=>a-b>=-20n&&a-b<=20n;
- ok(near(vault*3n,eth*4n)&&near(shopBal,eth),`ETH 30/40/20/10: 크리에이터 ${ethers.formatEther(eth)}, 바이백 ${ethers.formatEther(vault)}, shop 20%+주인 없는 증서 10% = ${ethers.formatEther(shopBal)}`);
+ ok(near(vault*5n,eth*2n)&&near(shopBal*5n,eth*3n),`ETH 50/20/20/10: 개발 펀드 ${ethers.formatEther(eth)}, 바이백 ${ethers.formatEther(vault)}, shop 20%+주인 없는 증서 10% = ${ethers.formatEther(shopBal)}`);
  ok(deedBal===0n,`${H1}시 증서는 주인이 없어 그 몫은 shop으로 (증서 컨트랙트 잔고 0)`);
- ok(burnt0*3n-tok*7n>=-7n&&burnt0*3n-tok*7n<=7n,'CLOSED 30/70 (크리에이터 / 소각)');
+ ok(tok===0n&&burnt0>0n,'CLOSED 수수료 100% 소각 (개발 펀드 토큰 0)');
  ok(Math.abs(totalEth-0.01)<0.0005,`일반 정산 ETH 합계 ${totalEth.toFixed(4)} ≈ 1% × 1.0 ETH = 0.01`);
  ok(await reverts(trader.sendTransaction({to:await locker.getAddress(),value:1n,gasLimit:1e5})),'잠금 컨트랙트로 ETH 직접 송금 거부');
 

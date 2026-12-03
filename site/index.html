@@ -90,7 +90,7 @@ h2{margin:0;font:400 clamp(44px,6vw,84px)/.9 "Instrument Serif",Georgia,serif;le
 .rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule)}
 .rule{padding:22px 24px 26px 0;border-bottom:1px solid var(--rule)}
 .rule:not(:nth-child(3n)){border-right:1px solid var(--rule);margin-right:24px}
-.rule .k{display:block;font:400 clamp(40px,4.6vw,64px)/.9 "Instrument Sans",sans-serif;letter-spacing:-.03em;color:var(--cobalt);margin-bottom:14px}
+.rule .k{display:block;font:400 clamp(40px,4.6vw,64px)/.9 "Instrument Sans",sans-serif;letter-spacing:-.03em;color:var(--cobalt);margin-bottom:14px;overflow-wrap:anywhere}
 .rule h3{margin:0 0 6px;font:500 19px "Instrument Sans",sans-serif}
 .rule p{margin:0;color:var(--sub);font-size:16px}
 .plate{background:var(--peach)}
@@ -130,6 +130,7 @@ select{min-height:48px;font:400 16px "Instrument Sans",sans-serif;border:1.5px s
 .copy{min-height:44px;padding:0 20px;border-radius:50px;border:1.5px solid var(--paper);background:transparent;color:var(--paper);font:400 15px "Instrument Sans",sans-serif;cursor:pointer}
 .copy:hover{background:var(--paper);color:var(--cobalt)}
 footer{padding:28px max(5vw,16px);font-size:15px;color:var(--sub);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}footer a:hover{color:var(--ink,inherit)}
 
 /* pages */
 .top nav a[aria-current="page"]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;color:var(--cobalt)}
@@ -147,6 +148,49 @@ footer{padding:28px max(5vw,16px);font-size:15px;color:var(--sub);display:flex;f
 .why h3{margin:0 0 6px;font:500 19px "Instrument Sans",sans-serif}
 .why p{margin:0;color:var(--sub);font-size:16px}
 @media(max-width:980px){.why{grid-template-columns:minmax(0,1fr)}}
+.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule)}
+.check{padding:22px 22px 26px 0}
+.check:not(:last-child){border-right:1px solid var(--rule);margin-right:22px}
+.check .k{display:block;font:400 clamp(34px,3.6vw,52px)/.95 "Instrument Sans",sans-serif;letter-spacing:-.03em;color:var(--cobalt);margin-bottom:12px}
+.check h3,.limits h3{margin:0 0 6px;font:500 19px "Instrument Sans",sans-serif}
+.check p{margin:0;color:var(--sub);font-size:16px}
+.limits{margin-top:30px;border:1.5px solid var(--red);padding:20px 22px;max-width:60em}
+.tk-h{margin:44px 0 8px;font:500 clamp(22px,2.4vw,28px) "Instrument Sans",sans-serif}
+.tk-p{margin:0 0 16px;color:var(--sub);max-width:60em}
+.tk-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.tk-box{border:1.5px solid var(--rule);padding:20px 22px;background:var(--paper)}
+.tk-box h4{margin:0 0 12px;font:500 18px "Instrument Sans",sans-serif}
+.tk-box ul{margin:14px 0 0;padding-left:1.1em;display:grid;gap:8px}
+.tk-box p{margin:0}
+.tk-gap{margin-top:22px!important}
+.tk-bar{display:flex;height:34px;border:1.5px solid var(--rule)}
+.tk-bar span{display:flex;align-items:center;padding-left:8px;font-variant-numeric:tabular-nums;border-right:1.5px solid var(--rule)}
+.tk-bar span:last-child{border-right:0}
+.tk-bar .b1{background:var(--red);color:#fff}.tk-bar .b2{background:var(--gold)}.tk-bar .b3{background:var(--paper2)}.tk-bar .b4{background:var(--cobalt);color:#fff}
+.tk-burns .tr{grid-template-columns:8.5em minmax(0,1fr) auto}
+@media(max-width:780px){.tk-split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tk-burns .tr{grid-template-columns:minmax(0,1fr)}}
+.scan .tr{grid-template-columns:minmax(0,15em) minmax(0,1fr);padding:18px 0}
+.scan .tr .n{color:var(--ink);font-weight:500}
+.scan .tr .rd{color:var(--sub);max-width:62em}
+.scan-foot{margin:22px 0 0;max-width:60em}
+@media(max-width:600px){section .scan .tr{grid-template-columns:minmax(0,1fr);gap:6px}section .scan .tr>span{grid-column:1}}
+.rcpt-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule);margin-bottom:34px}
+.rcpt-sum div{padding:18px 22px 20px 0}
+.rcpt-sum .k{display:block;font-size:clamp(26px,3vw,38px);line-height:1.05;font-variant-numeric:tabular-nums}
+.rcpt-sum p{margin:6px 0 0;color:var(--sub)}
+.rcpt h3{margin:0 0 8px;font:500 19px "Instrument Sans",sans-serif}
+.rcpt .tr{grid-template-columns:7.5em minmax(0,1fr) auto}
+.tr .rd{min-width:0;overflow-wrap:anywhere}
+.rcpt .tr a{color:var(--cobalt)}
+.rcpt-cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:34px}
+.rcpt .empty{padding:14px 0;color:var(--sub);border-bottom:1px solid var(--rule)}
+.buy{color:#1d7a3a}.sell{color:var(--red)}
+@media(max-width:980px){.rcpt-cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.rcpt-sum{grid-template-columns:minmax(0,1fr)}.rcpt .tr{grid-template-columns:minmax(0,1fr)}.rcpt .tr .t{grid-column:1}}
+.limits ul{margin:0 0 10px;padding-left:1.2em;display:grid;gap:6px;color:var(--ink)}
+@media(max-width:980px){.checks{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.check:nth-child(2n){border-right:0;margin-right:0}}
+@media(max-width:600px){.checks{grid-template-columns:minmax(0,1fr)}.check{border-right:0!important;margin-right:0!important;border-bottom:1px solid var(--rule)}}
 /* account */
 .acctwrap{position:relative;display:flex;align-items:center;gap:14px}
 .acct{white-space:nowrap;min-height:44px;padding:0 20px;border-radius:50px;border:1.5px solid var(--cobalt);background:var(--cobalt);color:var(--paper);font:400 16px "Instrument Sans",sans-serif;cursor:pointer;font-variant-numeric:tabular-nums}
@@ -210,6 +254,7 @@ footer{padding:28px max(5vw,16px);font-size:15px;color:var(--sub);display:flex;f
 @media(max-width:980px){.reg,.notegrid{grid-template-columns:minmax(0,1fr)}.cells{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){.cells{grid-template-columns:repeat(3,minmax(0,1fr))}.cell{min-height:118px}.doornote{max-width:60%}.art{min-height:380px}.rules,.acts{grid-template-columns:minmax(0,1fr)}.rule,.act{border-right:0!important;margin-right:0!important;padding-right:0}.act{border-top:1px solid var(--rule)}.tr{grid-template-columns:3.6em minmax(0,1fr)}.tr .t{grid-column:2}.addr{grid-template-columns:minmax(0,1fr)}.fee div{grid-template-columns:5.6em minmax(0,1fr) 3.6em}.hang{width:52%}}
 @media(prefers-reduced-motion:reduce){.flip,.glass,.glow,.art .shop.open{transition:none}}
+@media(max-width:600px){section .tk-burns .tr,section.rcpt .tr{grid-template-columns:minmax(0,1fr);gap:4px}section .tk-burns .tr>span,section.rcpt .tr>span{grid-column:1}}
 </style>
 </head>
 <body>
@@ -218,7 +263,7 @@ footer{padding:28px max(5vw,16px);font-size:15px;color:var(--sub);display:flex;f
 <header class="top">
   <a class="mark" href="#shop"><img src="closed-logo-576.png" alt="" width="48" height="48">Sorry We're Closed</a>
   <div class="acctwrap">
-    <nav aria-label="Pages"><a href="#shop" data-nav="shop">Shop</a><a href="#play" data-nav="play">Play</a><a href="#deeds" data-nav="deeds">Deeds</a><a href="#info" data-nav="info">Info</a></nav>
+    <nav aria-label="Pages"><a href="#shop" data-nav="shop">Shop</a><a href="#play" data-nav="play">Play</a><a href="#deeds" data-nav="deeds">Deeds</a><a href="#tokenomics" data-nav="tokenomics">Tokenomics</a><a href="#info" data-nav="info">Info</a></nav>
     <button class="acct" id="loginBtn" type="button" aria-expanded="false" aria-controls="acctPanel">Log in</button>
     <div class="panel" id="acctPanel" hidden>
       <p>Your wallet on Robinhood Chain</p>
@@ -305,19 +350,19 @@ footer{padding:28px max(5vw,16px);font-size:15px;color:var(--sub);display:flex;f
 </div></section>
 
 <section class="band" id="rules" data-tab="info"><div class="wrap">
-  <div class="opener"><h2>House rules</h2><p>Everything here is fixed in the contracts. Nobody, the creator included, can change the hours, the fees or the lock.</p></div>
+  <div class="opener"><h2>House rules</h2><p>Everything here is fixed in the contracts. Nobody, the team included, can change the hours, the fees or the lock.</p></div>
   <div class="rules">
-    <div class="rule"><span class="k">1 hour</span><h3>Open once a day</h3><p>Swaps only work for 60 minutes. Outside that hour every buy and sell is refused. Wallet transfers and adding liquidity work at any time.</p></div>
+    <div class="rule"><span class="k">1 hour</span><h3>Open once a day</h3><p>Swaps only work for 60 minutes. Outside that hour every buy and sell is refused. Wallet transfers work at any time. Nobody can add liquidity after launch.</p></div>
     <div class="rule"><span class="k">12–24 h</span><h3>Posted a day ahead at most</h3><p>When the shop closes, the next opening is drawn on-chain for 12 to 24 hours later. Over the days every hour comes up, so Asia wins some days and America others.</p></div>
     <div class="rule"><span class="k">80%</span><h3>Doorbusters pay holders</h3><p>The pool fee opens at 80% and falls to 1% within two minutes, fastest at the start. Every cent of it buys back and burns $CLOSED.</p></div>
-    <div class="rule"><span class="k">Locked</span><h3>Liquidity can't leave</h3><p>All 1,000,000,000 $CLOSED went into the pool at launch and the position sits in a locker with no withdraw function. The team holds no tokens.</p></div>
-    <div class="rule"><span class="k">40%</span><h3>Fees buy back and burn</h3><p>40% of every pool fee buys $CLOSED back and burns it, at random times in small slices with no pool fee. 30% goes to the creator, 20% to bell tips and the guessing pot, 10% to the hour deed.</p></div>
+    <div class="rule"><span class="k">Locked</span><h3>Liquidity can't leave</h3><p>All 1,000,000,000 $CLOSED went into the pool at launch and the position sits in a locker with no withdraw function. The team got no tokens at launch. Its only income is the development-fund share of ETH fees, shown under Tokenomics. It never receives $CLOSED.</p></div>
+    <div class="rule"><span class="k">Burned</span><h3>Fees buy back and burn</h3><p>Every fee paid in $CLOSED is burned. Of fees paid in ETH, 20% buys $CLOSED back and burns it at random times, 50% goes to the development fund, 20% to bell tips and the guessing pot, 10% to the hour deed.</p></div>
     <div class="rule"><span class="k">3 min</span><h3>Surprise happy hour</h3><p>Once per opening, somewhere between minute 10 and 50, the fee drops to 0% for three minutes. Nobody knows when: it is drawn on-chain at the moment it starts.</p></div>
   </div>
 </div></section>
 
 <section class="band plate" id="counter" data-tab="play"><div class="wrap">
-  <div class="opener"><h2>At the counter</h2><p>Four games run by the shop's contracts. Each one burns $CLOSED or pays out ETH from pool fees, and nobody, the creator included, can change the rules. Log in at the top right to play.</p></div>
+  <div class="opener"><h2>At the counter</h2><p>Four games run by the shop's contracts. Each one burns $CLOSED or pays out ETH from pool fees, and nobody, the team included, can change the rules. Log in at the top right to play.</p></div>
   <div class="acts">
     <div class="act">
       <h3>Buy overtime</h3><span class="fig" id="otCost">5,000,000</span>
@@ -373,12 +418,67 @@ footer{padding:28px max(5vw,16px);font-size:15px;color:var(--sub);display:flex;f
   <p class="msg" id="deedMsg" aria-live="polite"></p>
 </div></section>
 
-<section class="band" id="fees" data-tab="info"><div class="wrap">
+<section class="band plate" id="tokenomics-top" data-tab="tokenomics"><div class="wrap">
+  <div class="opener"><h2>Tokenomics</h2><p>Where $CLOSED came from, where every fee goes, and every way it gets burned. The contracts below enforce all of it, and every move shows up under Receipts. If a scanner warns you about $CLOSED, <a href="#scanners">here is why</a>.</p></div>
+  <div class="rules">
+    <div class="rule"><span class="k">1B</span><h3>Fixed supply</h3><p>1,000,000,000 $CLOSED, minted once at launch. There is no mint function, so the supply can only go down.</p></div>
+    <div class="rule"><span class="k">100%</span><h3>All of it in the pool</h3><p>Every token went into the ETH/$CLOSED pool on day one. No team allocation, no presale, no airdrop, no unlocks.</p></div>
+    <div class="rule"><span class="k">Forever</span><h3>Liquidity locked</h3><p>The pool position sits in a locker with no withdraw function, and the pool is sealed so nobody can add liquidity later.</p></div>
+    <div class="rule"><span class="k">0%</span><h3>No transfer tax</h3><p>Sending $CLOSED between wallets is free and works at any hour. Only swaps in the pool pay a fee.</p></div>
+    <div class="rule"><span class="k">~3 ETH</span><h3>Starting market cap</h3><p>The pool opens with the whole supply priced at about 3 ETH. After that, only trading moves the price.</p></div>
+    <div class="rule"><span class="k">1%</span><h3>Swap fee</h3><p>80% at the opening bell, falling to 1% over two minutes. 0% for three minutes in the surprise happy hour. Big buys in the first five minutes pay extra.</p></div>
+  </div>
+
+  <h3 class="tk-h">Where every fee goes</h3>
+  <p class="tk-p">Buys pay their fee in ETH and sells pay theirs in $CLOSED. The two are split differently.</p>
+  <div class="tk-split">
+    <div class="tk-box">
+      <h4>Fees paid in ETH</h4>
+      <div class="tk-bar" aria-hidden="true"><span style="flex:20" class="b1">20</span><span style="flex:50" class="b2">50</span><span style="flex:20" class="b3">20</span><span style="flex:10" class="b4">10</span></div>
+      <ul>
+        <li><b>20% buyback and burn.</b> Goes to the buyback vault, which buys $CLOSED during the open hour and burns it.</li>
+        <li><b>50% development fund.</b> Sent to the team wallet that pays for running the project: servers, bot gas, audits, marketing.</li>
+        <li><b>20% the shop.</b> A quarter tips whoever rings the bell. The rest is the guessing-game prize pot.</li>
+        <li><b>10% hour deed.</b> Paid to whoever holds that hour's deed. With no holder, it goes to the shop.</li>
+      </ul>
+    </div>
+    <div class="tk-box">
+      <h4>Fees paid in $CLOSED</h4>
+      <div class="tk-bar" aria-hidden="true"><span style="flex:100" class="b1">100% burned</span></div>
+      <ul>
+        <li><b>All of it is burned</b> on the spot.</li>
+        <li><b>The team never receives $CLOSED</b>, so it never has tokens to sell.</li>
+      </ul>
+      <h4 class="tk-gap">First two minutes after the bell</h4>
+      <p>Every fee goes to holders. The ETH goes to the buyback vault and the $CLOSED is burned. The development fund, the shop and the deeds get nothing from this window.</p>
+    </div>
+  </div>
+
+  <h3 class="tk-h">How buybacks work</h3>
+  <div class="why">
+    <div><h3>Random times, small slices</h3><p>The bell bot buys at random moments during the open hour, from minute two, at least five minutes apart and at most 0.05 ETH at a time. There's no schedule to front-run.</p></div>
+    <div><h3>Bought and burned in one step</h3><p>Each buyback buys and burns in the same transaction, and pays no pool fee. The tokens never sit anywhere that could sell them.</p></div>
+    <div><h3>The bot can't take the money</h3><p>Only the bell bot wallet can start a buyback, and the contract only lets it spend the vault on buying and burning $CLOSED. The bot's own wallet holds gas money and nothing else.</p></div>
+  </div>
+
+  <h3 class="tk-h">Every way $CLOSED gets burned</h3>
+  <div class="table tk-burns">
+    <div class="tr"><span class="n">Buybacks</span><span class="rd">20% of ETH fees, spent at random times during the open hour</span><span class="t">automatic</span></div>
+    <div class="tr"><span class="n">Sell fees</span><span class="rd">Every fee paid in $CLOSED</span><span class="t">automatic</span></div>
+    <div class="tr"><span class="n">Opening rush</span><span class="rd">Every $CLOSED fee from the first two minutes</span><span class="t">automatic</span></div>
+    <div class="tr"><span class="n">Overtime</span><span class="rd">5M $CLOSED for five more minutes, doubling each time, up to six times an opening</span><span class="t">players</span></div>
+    <div class="tr"><span class="n">Hour deeds</span><span class="rd">Taking a deed burns its price: 5M at first, then 1.2× the last price, halving every 7 days, never under 500k</span><span class="t">players</span></div>
+    <div class="tr"><span class="n">Guessing game</span><span class="rd">100k $CLOSED per guess</span><span class="t">players</span></div>
+    <div class="tr"><span class="n">Door notes</span><span class="rd">At least 100k $CLOSED per note. The biggest burn gets the door</span><span class="t">players</span></div>
+  </div>
+</div></section>
+
+<section class="band" id="fees" data-tab="tokenomics"><div class="wrap">
   <div class="opener"><h2>After the bell</h2><p>What a swap costs in the first minutes after opening, and why.</p></div>
   <div class="why">
     <div><h3>Why start at 80%?</h3><p>The opening time is public, so sniper bots line up to buy in the first block and sell to everyone who arrives a few seconds later. A fee that starts at 80% and falls to 1% over two minutes makes that first-block rush expensive, so people who show up a minute late aren't buying from bots at a markup.</p></div>
-    <div><h3>Where that money goes</h3><p>Every fee paid in the first two minutes goes to holders: the ETH funds buyback and burn, and the $CLOSED is burned on the spot. The creator, the tip jar and the hour deeds get none of it. If bots pay up, holders gain.</p></div>
-    <div><h3>After that</h3><p>From minute two the fee is a flat 1% until closing, split 40% buyback and burn, 30% creator, 20% tips and the guessing pot, 10% hour deeds. Once an opening there's a surprise three-minute happy hour at 0%.</p></div>
+    <div><h3>Where that money goes</h3><p>Every fee paid in the first two minutes goes to holders: the ETH funds buyback and burn, and the $CLOSED is burned on the spot. The development fund, the tip jar and the hour deeds get none of it. If bots pay up, holders gain.</p></div>
+    <div><h3>After that</h3><p>From minute two the fee is a flat 1% until closing. Fees paid in ETH split 50% development fund, 20% buyback and burn, 20% tips and the guessing pot, 10% hour deeds. Fees paid in $CLOSED are all burned. Once an opening there's a surprise three-minute happy hour at 0%.</p></div>
   </div>
   <div class="feewrap">
     <div class="fee" id="feeRows"></div>
@@ -393,7 +493,51 @@ footer{padding:28px max(5vw,16px);font-size:15px;color:var(--sub);display:flex;f
   </div>
 </div></section>
 
-<section class="band ca" id="contract" data-tab="info"><div class="wrap">
+<section class="band" id="checks" data-tab="info"><div class="wrap">
+  <div class="opener"><h2>How it was checked</h2><p>What we did to look for bugs before launch, and what is still open. The code and every test are public, so you can check it yourself.</p></div>
+  <div class="checks">
+    <div class="check"><span class="k">163</span><h3>Unit and integration tests</h3><p>Run against the real Uniswap v4 PoolManager, PositionManager and Permit2: opening hours, fee curve, happy hour, the two-step bell, locked and sealed liquidity, buyback, fee split, deeds, notes, the guessing game and the register.</p></div>
+    <div class="check"><span class="k">1,500</span><h3>Random-action fuzzing</h3><p>Eight wallets doing random things across 98 openings. After every step: the locked liquidity never moves, the register holds nothing, every pot matches its books, supply never grows, one happy hour per opening, fees stay at or under 80%. Zero violations.</p></div>
+    <div class="check"><span class="k">Slither</span><h3>Static analysis</h3><p>Trail of Bits' analyzer over all seven contracts. Two small issues fixed; the rest reviewed and false alarms or covered under Good to know.</p></div>
+    <div class="check"><span class="k">6</span><h3>Fixes from review</h3><p>A line-by-line review found and fixed a bell that a caller could time to pick the next hour, liquidity that could be added at the opening to take holders' fees, and four smaller issues.</p></div>
+  </div>
+  <div class="limits">
+    <h3>Good to know</h3>
+    <ul>
+      <li>No outside audit yet: our own tests, fuzzing and Slither only.</li>
+      <li>Only the official pool keeps shop hours. Any other $CLOSED pool isn't ours.</li>
+      <li>Opening times use the chain's block hashes for randomness.</li>
+    </ul>
+    <p class="note" id="repoNote">Source and tests: published on GitHub at launch.</p>
+  </div>
+</div></section>
+
+<section class="band" id="scanners" data-tab="info"><div class="wrap">
+  <div class="opener"><h2>If a scanner flags us</h2><p>DEX Screener, honeypot checkers and token scanners judge every token against the same checklist. A shop with opening hours trips a few of those checks on purpose. Here is each one and what's actually going on.</p></div>
+  <div class="table scan">
+    <div class="tr"><span class="n">"Honeypot" or "can't sell"</span><span class="rd">Outside the open hour every swap fails, buys and sells alike. A scanner that tests while the shop is closed sees a failed sell and calls it a trap. During the hour, selling works the same as buying, and you can send $CLOSED to another wallet at any time.</span></div>
+    <div class="tr"><span class="n">"High tax" or "tax can change"</span><span class="rd">The pool fee starts at 80% at the bell and falls to 1% within two minutes, and big buys in the first five minutes pay extra. That curve is written into the contract and nobody can raise it. Sells never pay the size surcharge, and wallet transfers have no tax at all.</span></div>
+    <div class="tr"><span class="n">"Liquidity not locked"</span><span class="rd">Scanners look for the well-known locker services. Our liquidity sits in its own locker contract with no withdraw function, and the pool is sealed so nobody can add or remove liquidity. The position NFT's owner is the locker address listed under Tokenomics.</span></div>
+    <div class="tr"><span class="n">"Owner functions"</span><span class="rd">The deployer had two one-time setup calls, naming the buyback contract and sealing the pool, and both are used up. The development-fund wallet can only change where its own share goes and which wallet runs buybacks. Nobody can mint, blacklist, pause, upgrade, or touch anyone's tokens, the hours or the fees.</span></div>
+    <div class="tr"><span class="n">"Unknown hook"</span><span class="rd">Uniswap v4 hooks are new, and many scanners treat any hook as a risk. Ours is the opening-hours rule itself. Its source is verified on Blockscout and published on GitHub.</span></div>
+  </div>
+  <p class="scan-foot">Checked with 163 tests, 1,500 steps of random-action fuzzing and Slither, Trail of Bits' open-source analyzer. No outside audit firm has reviewed it yet. You don't have to take our word for any of this: read the verified source and the Receipts.</p>
+</div></section>
+
+<section class="band rcpt" id="receipts" data-tab="tokenomics"><div class="wrap">
+  <div class="opener"><h2>Receipts</h2><p>Every buyback, burn, payout and trade, read straight from the chain. Click any line to check it on Blockscout.</p></div>
+  <div class="rcpt-sum">
+    <div><span class="k" id="rcBuyEth">—</span><p>ETH spent buying back $CLOSED</p></div>
+    <div><span class="k" id="rcBurned">—</span><p>$CLOSED burned so far, all sources</p></div>
+    <div><span class="k" id="rcPaid">—</span><p>ETH paid out to bell ringers, guessers and deed holders</p></div>
+  </div>
+  <div class="rcpt-cols">
+    <div><h3>Buybacks, burns and payouts</h3><div class="table" id="rcEvents"><div class="empty">Live after launch.</div></div></div>
+    <div><h3>Recent trades</h3><div class="table" id="rcTrades"><div class="empty">Live after launch.</div></div></div>
+  </div>
+</div></section>
+
+<section class="band ca" id="contract" data-tab="tokenomics"><div class="wrap">
   <div class="opener"><h2>Contract</h2><p>Robinhood Chain, Uniswap v4, ETH/CLOSED pool. No owner keys, nothing upgradeable.</p></div>
   <div class="addrs">
     <div class="addr"><span>Token: $CLOSED, 1,000,000,000 at launch, no tax, burnable</span><code id="caToken">Not deployed yet</code><button class="copy" type="button" data-copy="caToken">Copy</button></div>
@@ -403,18 +547,20 @@ footer{padding:28px max(5vw,16px);font-size:15px;color:var(--sub);display:flex;f
     <div class="addr"><span>Hour deeds: 24 NFTs that earn from their hour</span><code id="caDeeds">Not deployed yet</code><button class="copy" type="button" data-copy="caDeeds">Copy</button></div>
     <div class="addr"><span>Door notes: one burned note per opening</span><code id="caNotes">Not deployed yet</code><button class="copy" type="button" data-copy="caNotes">Copy</button></div>
     <div class="addr"><span>Register: this site's swap contract, holds nothing</span><code id="caRouter">Not deployed yet</code><button class="copy" type="button" data-copy="caRouter">Copy</button></div>
+    <div class="addr"><span>Bell bot wallet: pays gas to ring the bell and run buybacks. Holds no tokens and can't move the buyback money anywhere else</span><code id="caKeeper">0x68A91186BdEA663783Bcc552659ffAAc6fB4F20b</code><button class="copy" type="button" data-copy="caKeeper">Copy</button></div>
+    <div class="addr"><span>Development fund: the team wallet that receives 50% of ETH pool fees (never $CLOSED) and pays for servers, gas, audits and marketing</span><code id="caCreator">Shown after launch</code><button class="copy" type="button" data-copy="caCreator">Copy</button></div>
   </div>
 </div></section>
 
-<footer><span>Sorry We're Closed ($CLOSED). A memecoin with no utility and strict opening hours.</span><span>Not financial advice. It's a door sign.</span></footer>
+<footer><span>Sorry We're Closed ($CLOSED). A memecoin with no utility and strict opening hours.</span><span class="social"><a href="https://x.com/ClosedRH" rel="noopener" target="_blank">X @ClosedRH</a> · <a href="https://t.me/ClosedRH" rel="noopener" target="_blank">Telegram (opening times)</a></span><span>Not financial advice. It's a door sign.</span></footer>
 
 <script>
 {
 /* ---- set these after deployment ---- */
-const CONFIG={rpc:"https://rpc.mainnet.chain.robinhood.com",hook:"",token:"",locker:"",shop:"",deeds:"",notes:"",router:"",chainId:4663,
+const CONFIG={rpc:"https://rpc.mainnet.chain.robinhood.com",hook:"",token:"",locker:"",shop:"",deeds:"",notes:"",router:"",poolId:"",fromBlock:0,explorer:"https://robinhoodchain.blockscout.com",chainId:4663,
   privyAppId:"cmx73xu3j015p0hl3ww4q6p39",privyBridge:"privy-bridge.js?v=e2916c",uniswap:"https://app.uniswap.org/swap"};
 const SESSION=3600,FEE_DECAY=120,SIZE_WINDOW=300,HAPPY_LEN=180,SLIP=97n;
-const SEL={nextOpen:"0xfd6bacbe",sessionNumber:"0x10c7868f",ringBell:"0xd1df1252",sessionEnd:"0x6ca9ec47",overtimeCost:"0xee07e007",buyOvertime:"0x4c94ff75",tipPot:"0x01646994",gamePot:"0x3f78ae3d",ringAndTip:"0xee097149",guess:"0x4ba4c16b",checkIn:"0x183ff085",approve:"0x095ea7b3",
+const SEL={totalSupply:"0x18160ddd",feeRecipient:"0x46904840",keeper:"0xaced1661",nextOpen:"0xfd6bacbe",sessionNumber:"0x10c7868f",ringBell:"0xd1df1252",sessionEnd:"0x6ca9ec47",overtimeCost:"0xee07e007",buyOvertime:"0x4c94ff75",tipPot:"0x01646994",gamePot:"0x3f78ae3d",ringAndTip:"0xee097149",guess:"0x4ba4c16b",checkIn:"0x183ff085",approve:"0x095ea7b3",
   happyStart:"0x379dc7ed",happySession:"0x501e3462",guessOf:"0x71f10824",rounds:"0x8c65c81f",claimedG:"0x120aa877",claimG:"0x379607f5",settle:"0x8df82800",openTimeOf:"0xa660e22c",drawBlock:"0xed7dd932",canReveal:"0xa9842610",quoteFee:"0x1b727722",priceH:"0x26a49e37",ownerOf:"0x6352211e",take:"0x978b7c02",claimAll:"0x4e71d92d",owed:"0xdf18e047",earningFrom:"0x89df8987",current:"0x9fa6a6e3",post:"0x4e6c3c95",minBurn:"0xa47c9a2d",
   buy:"0xd6febde8",sell:"0xd3c9727c",quoteBuy:"0x4beb394c",quoteSell:"0xa64190c4",balanceOf:"0x70a08231",allowance:"0xdd62ed3e"};
 const BELL_TOPIC="0x0a1f009e26d0671fc183fbffa634fa43275028b10d0cf4c1e82e6c19c94aa9bc";
@@ -742,7 +888,7 @@ document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",a
 }));
 
 /* pages */
-const TABS=["shop","play","deeds","info"];
+const TABS=["shop","play","deeds","tokenomics","info"];
 function route(){
   const h=location.hash.slice(1);
   let tab=TABS.includes(h)?h:"shop",target=null;
@@ -759,11 +905,93 @@ async function refresh(){
   renderHours();renderCounter();renderNote();if(!live)renderDeeds();tick();
 }
 
+/* ---- receipts: read our contracts' event logs straight from the chain ---- */
+const TOPIC={
+  buyback:"0x19dce436477c8ec377992306a402bd2728800a3be453520cd9bcf8ef12946325",
+  doorbuster:"0x5cbf21b600f8cc47cd804bb740587263754ba88dd6a339abab2f4910aca00fb6",
+  fees:"0x472d3768bc16f9205ad3ebbd417adcaed0ddd501007b5f43d1202d88779a509d",
+  ringTip:"0xd6b41101f21023d6683c983e4e96eb571e2e9efa0d9e5c3da1ff7cbaeff4e119",
+  settled:"0x4bf81e4211d1500e51adace7bb8fa227482c26500c404b52c5c3ea4e2c962264",
+  prize:"0x4ec90e965519d92681267467f775ada5bd214aa92c0dc93d90a5e880ce9ed026",
+  taken:"0x572bf2700ef5fb00bfe54da8c7e1d1aecd9045c4b4773d6e072399679ad54bdc",
+  deedClaim:"0xd8138f8a3f377c5259ca548e70e4c2de94f129f5a11036a15b69513cba2b426a",
+  overtime:"0xf86743de96a9fb125371639ca6713c49dad0d3433b02c371be7e0e34ef19c87a",
+  posted:"0x7448b6c713ea7fc69fd26123d4a481aac0d6a45e953c6f8b382a98bb0b7df54e",
+  swap:"0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f"};
+const POOL_MANAGER="0x8366a39cc670b4001a1121b8f6a443a643e40951";
+const SUPPLY0=1000000000n*E18;
+const wordsOf=d=>{const h=(d||"0x").slice(2),o=[];for(let i=0;i+64<=h.length;i+=64)o.push(BigInt("0x"+h.slice(i,i+64)));return o};
+const signed=w=>w>=(1n<<255n)?w-(1n<<256n):w;
+const addrHex=t=>"0x"+t.slice(26);
+const txLink=(h,label)=>`<a href="${CONFIG.explorer}/tx/${/^0x[0-9a-fA-F]{64}$/.test(h)?h:""}" target="_blank" rel="noopener">${label}</a>`;
+const ago=t=>{const s=Math.max(0,Math.floor(Date.now()/1000)-t);return s<90?"just now":s<5400?Math.round(s/60)+" min ago":s<129600?Math.round(s/3600)+" h ago":Math.round(s/86400)+" d ago"};
+
+async function getLogsSafe(filter,maxSpan){
+  // newest first; shrink the window if the node says the result is too big
+  const head=parseInt(await rpc("eth_blockNumber",[]),16);
+  const floor=Math.max(CONFIG.fromBlock||0,head-maxSpan);
+  let to=head,span=Math.min(maxSpan,head-floor+1),out=[];
+  while(to>=floor&&out.length<60){
+    const from=Math.max(floor,to-span+1);
+    try{const r=await rpc("eth_getLogs",[{...filter,fromBlock:"0x"+from.toString(16),toBlock:"0x"+to.toString(16)}]);out=r.concat(out);to=from-1}
+    catch(e){if(span<=1000)throw e;span=Math.floor(span/4)}
+  }
+  return out;
+}
+const blockTimes={};
+async function stamp(logs){
+  const need=[...new Set(logs.filter(l=>!l.blockTimestamp).map(l=>l.blockNumber))].filter(b=>!blockTimes[b]).slice(0,40);
+  await Promise.all(need.map(async b=>{try{blockTimes[b]=parseInt((await rpc("eth_getBlockByNumber",[b,false])).timestamp,16)}catch(e){}}));
+  for(const l of logs)l.t=l.blockTimestamp?parseInt(l.blockTimestamp,16):(blockTimes[l.blockNumber]||0);
+}
+
+function describe(l){
+  const w=wordsOf(l.data),k=l.topics[0];
+  if(k===TOPIC.buyback)return{burn:w[1],buyEth:w[0],txt:`Buyback: ${ethFmt(w[0])} ETH bought ${tokShort(w[1])} $CLOSED, burned`};
+  if(k===TOPIC.doorbuster)return{burn:w[1],txt:`Opening fees of shop #${BigInt(l.topics[1])}: ${ethFmt(w[0])} ETH into the buyback vault, ${tokShort(w[1])} $CLOSED burned`};
+  if(k===TOPIC.fees)return{burn:w[5],txt:`Fees split: ${ethFmt(w[0])} development · ${ethFmt(w[1])} buyback · ${ethFmt(w[2])} shop · ${ethFmt(w[3])} deeds (ETH)`};
+  if(k===TOPIC.ringTip)return{paid:w[2],txt:`Bell rung by ${short(addrHex(l.data.slice(0,66)))}: ${ethFmt(w[2])} ETH tip`};
+  if(k===TOPIC.settled)return{txt:`Guess game #${BigInt(l.topics[1])}: opened at ${String(w[0]).padStart(2,"0")}:00 UTC, ${w[1]} winner${w[1]===1n?"":"s"}, ${ethFmt(w[2])} ETH each`};
+  if(k===TOPIC.prize)return{paid:w[1],txt:`Guess prize claimed: ${ethFmt(w[1])} ETH`};
+  if(k===TOPIC.taken)return{burn:w[0],txt:`Deed ${String(BigInt(l.topics[1])).padStart(2,"0")}:00 taken: ${tokShort(w[0])} $CLOSED burned`};
+  if(k===TOPIC.deedClaim)return{paid:w[0],txt:`Deed earnings claimed: ${ethFmt(w[0])} ETH`};
+  if(k===TOPIC.overtime)return{burn:w[1],txt:`Overtime bought: ${tokShort(w[1])} $CLOSED burned`};
+  if(k===TOPIC.posted)return{burn:w[0],txt:`Door note posted: ${tokShort(w[0])} $CLOSED burned`};
+  return null;
+}
+
+async function loadReceipts(){
+  const addrs=[CONFIG.locker,CONFIG.shop,CONFIG.deeds,CONFIG.notes,CONFIG.hook].filter(Boolean);
+  if(!addrs.length)return;
+  // totals: burned = launch supply minus supply now (every burn path counts)
+  try{const ts=await rpc("eth_call",[{to:CONFIG.token,data:SEL.totalSupply},"latest"]);$("rcBurned").textContent=tokShort(SUPPLY0-BigInt(ts))}catch(e){}
+  try{const fr=await rpc("eth_call",[{to:CONFIG.locker,data:SEL.feeRecipient},"latest"]);$("caCreator").textContent="0x"+fr.slice(26)}catch(e){}
+  try{const kp=await rpc("eth_call",[{to:CONFIG.locker,data:SEL.keeper},"latest"]);$("caKeeper").textContent="0x"+kp.slice(26)}catch(e){}
+  const wanted=[TOPIC.buyback,TOPIC.doorbuster,TOPIC.fees,TOPIC.ringTip,TOPIC.settled,TOPIC.prize,TOPIC.taken,TOPIC.deedClaim,TOPIC.overtime,TOPIC.posted];
+  try{
+    const logs=(await getLogsSafe({address:addrs,topics:[wanted]},50000000)).sort((x,y)=>parseInt(y.blockNumber,16)-parseInt(x.blockNumber,16)||parseInt(y.logIndex||"0",16)-parseInt(x.logIndex||"0",16));
+    let buyEth=0n,paid=0n;const rows=[];
+    for(const l of logs){const d=describe(l);if(!d)continue;if(d.buyEth)buyEth+=d.buyEth;if(d.paid)paid+=d.paid;rows.push([l,d])}
+    $("rcBuyEth").textContent=ethFmt(buyEth);$("rcPaid").textContent=ethFmt(paid);
+    const top=rows.filter(([l,d])=>l.topics[0]!==TOPIC.fees||rows.length<12).slice(0,25);
+    await stamp(top.map(r=>r[0]));
+    $("rcEvents").innerHTML=top.length?top.map(([l,d])=>`<div class="tr"><span class="n">${l.t?ago(l.t):""}</span><span class="rd">${txLink(l.transactionHash,d.txt.replace(/[<>&"]/g,""))}</span><span class="t"></span></div>`).join(""):'<div class="empty">Nothing yet. The first buyback comes a few minutes after the first opening.</div>';
+  }catch(e){$("rcEvents").innerHTML='<div class="empty">Can\'t reach the chain right now.</div>'}
+  if(!CONFIG.poolId)return;
+  try{
+    const sw=(await getLogsSafe({address:POOL_MANAGER,topics:[TOPIC.swap,CONFIG.poolId]},3000000)).sort((x,y)=>parseInt(y.blockNumber,16)-parseInt(x.blockNumber,16)||parseInt(y.logIndex||"0",16)-parseInt(x.logIndex||"0",16)).slice(0,20);
+    await stamp(sw);
+    $("rcTrades").innerHTML=sw.length?sw.map(l=>{const w=wordsOf(l.data),a0=signed(w[0]),a1=signed(w[1]);
+      const buy=a0<0n,eth=buy?-a0:a0,tok=buy?a1:-a1;
+      return `<div class="tr"><span class="n">${l.t?ago(l.t):""}</span><span class="rd">${txLink(l.transactionHash,`<b class="${buy?"buy":"sell"}">${buy?"Buy":"Sell"}</b> ${tokShort(tok<0n?-tok:tok)} $CLOSED`)}</span><span class="t">${ethFmt(eth<0n?-eth:eth)} ETH</span></div>`}).join(""):'<div class="empty">No trades yet. Trades only happen during the open hour.</div>';
+  }catch(e){$("rcTrades").innerHTML='<div class="empty">Can\'t reach the chain right now.</div>'}
+}
+
 if(live){
   const set=(id,v)=>{$(id).textContent=v||"—"};
   set("caToken",CONFIG.token);set("caHook",CONFIG.hook);set("caLocker",CONFIG.locker);set("caShop",CONFIG.shop);set("caDeeds",CONFIG.deeds);set("caNotes",CONFIG.notes);set("caRouter",CONFIG.router);
   if(CONFIG.token)$("uniLink").href=CONFIG.uniswap+"?chain=robinhood&outputCurrency="+CONFIG.token;
-  setInterval(refresh,15000);setInterval(loadDeeds,60000);loadDeeds();
+  setInterval(refresh,15000);setInterval(loadDeeds,60000);loadDeeds();loadReceipts();setInterval(loadReceipts,60000);
 }else{
   $("demo").hidden=false;
   $("demoFlip").addEventListener("click",()=>{st.demoOpen=!st.demoOpen;refresh();quote()});
