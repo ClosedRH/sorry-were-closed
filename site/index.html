@@ -381,7 +381,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
       <div class="row"><button class="oval" type="button" id="otBtn">Burn for overtime</button></div><small id="otNote">The number above is the price of the next extension.</small>
     </div>
     <div class="act">
-      <h3>Guess the next opening</h3><span class="fig" id="gamePot">0.04 ETH</span>
+      <h3>Guess the next opening</h3><span class="fig" id="gamePot">—</span>
       <p>Bet on which hour the shop opens next. Right answers split the pot.</p>
       <ol class="how2"><li>While the shop is open, pick an hour from 00:00 to 23:00 UTC.</li><li>After closing, the bell draws the next opening.</li><li>If it opens in your hour, press Claim to collect your share.</li></ol>
       <dl class="terms"><dt>Cost</dt><dd>100,000 $CLOSED per guess, burned. One guess per wallet per opening.</dd><dt>Prize</dt><dd>The whole pot above, split evenly among everyone who picked the right hour. If nobody does, it rolls over.</dd><dt>Example</dt><dd>Pot 0.04 ETH, two winners: 0.02 ETH each.</dd></dl>
@@ -392,7 +392,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
       <p>After closing, somebody has to ring the bell to draw the next opening time. Whoever does it gets a tip.</p>
       <ol class="how2"><li>When the shop closes, press Ring the bell.</li><li>Confirm twice: the first press locks in a future block, the second draws the time from it, about half a minute later.</li><li>The tip arrives with the second press.</li></ol>
       <dl class="terms"><dt>Cost</dt><dd>Gas only.</dd><dt>Reward</dt><dd>Up to 0.0002 ETH from the tip jar, which gets 5% of regular pool fees and more while some hour deeds have no owner.</dd><dt>Note</dt><dd>Our bot rings within seconds, so you'll mostly win this if it's asleep.</dd></dl>
-      <div class="row"><button class="oval" type="button" id="ringBtn2">Ring the bell</button></div><small id="tipNote">Tip jar: 0.0137 ETH</small>
+      <div class="row"><button class="oval" type="button" id="ringBtn2">Ring the bell</button></div><small id="tipNote">Tip jar: —</small>
     </div>
     <div class="act">
       <h3>Become a regular</h3><span class="fig">3 · 7 · 30</span>
@@ -467,7 +467,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
   <div class="why">
     <div><h3>Random times, small slices</h3><p>The bell bot buys at random moments during the open hour, from minute two, at least five minutes apart and at most 0.05 ETH at a time. There's no schedule to front-run.</p></div>
     <div><h3>Bought and burned in one step</h3><p>Each buyback buys and burns in the same transaction, and pays no pool fee. The tokens never sit anywhere that could sell them.</p></div>
-    <div><h3>The bot can't take the money</h3><p>Only the bell bot wallet can start a buyback, and the contract only lets it spend the vault on buying and burning $CLOSED. The bot's own wallet holds gas money and nothing else.</p></div>
+    <div><h3>The bot can only buy and burn</h3><p>Only the bell bot wallet can start a buyback, and the contract only lets it spend the vault on buying and burning $CLOSED, at most 0.05 ETH at a time. The bot's own wallet holds gas money and nothing else.</p></div>
   </div>
 
   <h3 class="tk-h">Every way $CLOSED gets burned</h3>
@@ -493,7 +493,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
     <div class="fee" id="feeRows"></div>
     <div class="size">
       <h3>Big buys in the first five minutes</h3>
-      <p>Nothing is refused. A buy over the size limit adds 10 points of fee for each extra multiple of the limit, up to 80% in total. Sells don't pay this.</p>
+      <p>Nothing is refused. A buy over the size limit of 0.1 ETH adds 10 points of fee for each extra multiple of the limit, up to 80% in total. Sells don't pay this.</p>
       <table>
         <thead><tr><th>Buy size</th><th>Extra fee</th></tr></thead>
         <tbody><tr><td>Up to the limit</td><td>0</td></tr><tr><td>2× the limit</td><td>+10 pts</td></tr><tr><td>3× the limit</td><td>+20 pts</td></tr><tr><td>5× the limit</td><td>+40 pts</td></tr></tbody>
@@ -584,16 +584,17 @@ next = timePulled + 43200 + (rand % 43200)</pre>
 {
 /* ---- set these after deployment ---- */
 const CONFIG={rpc:"https://rpc.mainnet.chain.robinhood.com",hook:"0xF08C33803d7718B5a578F8AC4383aEd9E348e880",token:"0xC5d576E656ae3347Da7352D9832b098B990c0F75",locker:"0x95b897D89ef49B7Be669A25A54CE1f79bc7F1dB1",shop:"0xF74987Da50294435a80291c439d70827592bFC47",deeds:"0x3aD6634f9FB1B8A429782e0823770dE61b50d469",notes:"0x93C396FA793A930a0C700449Bad634e17a5E9d20",router:"0xa59952fDefa89f24Bc9d581b648D7fb643888ac4",poolId:"0x2b80a373a30fbb085778fa898a50a4054f70728279d2f67e1e705ba0ea44aaec",fromBlock:128896644,explorer:"https://robinhoodchain.blockscout.com",chainId:4663,
-  privyAppId:"cmx73xu3j015p0hl3ww4q6p39",privyBridge:"privy-bridge.js?v=e2916c",uniswap:"https://app.uniswap.org/swap"};
+  privyAppId:"cmx73xu3j015p0hl3ww4q6p39",privyBridge:"privy-bridge.js?v=50c6c2",uniswap:"https://app.uniswap.org/swap"};
 const SESSION=3600,FEE_DECAY=120,SIZE_WINDOW=300,HAPPY_LEN=180,SLIP=97n;
-const SEL={totalSupply:"0x18160ddd",feeRecipient:"0x46904840",keeper:"0xaced1661",nextOpen:"0xfd6bacbe",sessionNumber:"0x10c7868f",ringBell:"0xd1df1252",sessionEnd:"0x6ca9ec47",overtimeCost:"0xee07e007",buyOvertime:"0x4c94ff75",tipPot:"0x01646994",gamePot:"0x3f78ae3d",ringAndTip:"0xee097149",guess:"0x4ba4c16b",checkIn:"0x183ff085",approve:"0x095ea7b3",
+const SEL={marketStatus:"0xe0e081d7",totalSupply:"0x18160ddd",feeRecipient:"0x46904840",keeper:"0xaced1661",nextOpen:"0xfd6bacbe",sessionNumber:"0x10c7868f",ringBell:"0xd1df1252",sessionEnd:"0x6ca9ec47",overtimeCost:"0xee07e007",buyOvertime:"0x4c94ff75",tipPot:"0x01646994",gamePot:"0x3f78ae3d",ringAndTip:"0xee097149",guess:"0x4ba4c16b",checkIn:"0x183ff085",approve:"0x095ea7b3",
   happyStart:"0x379dc7ed",happySession:"0x501e3462",guessOf:"0x71f10824",rounds:"0x8c65c81f",claimedG:"0x120aa877",claimG:"0x379607f5",settle:"0x8df82800",openTimeOf:"0xa660e22c",drawBlock:"0xed7dd932",canReveal:"0xa9842610",quoteFee:"0x1b727722",priceH:"0x26a49e37",ownerOf:"0x6352211e",take:"0x978b7c02",claimAll:"0x4e71d92d",owed:"0xdf18e047",earningFrom:"0x89df8987",current:"0x9fa6a6e3",post:"0x4e6c3c95",minBurn:"0xa47c9a2d",
   buy:"0xd6febde8",sell:"0xd3c9727c",quoteBuy:"0x4beb394c",quoteSell:"0xa64190c4",balanceOf:"0x70a08231",allowance:"0xdd62ed3e"};
 const BELL_TOPIC="0x0a1f009e26d0671fc183fbffa634fa43275028b10d0cf4c1e82e6c19c94aa9bc";
 const live=!!(CONFIG.rpc&&CONFIG.hook);
+let chainOffset=0;const nowS=()=>Date.now()/1000+chainOffset;
 const $=id=>document.getElementById(id);
 const E18=10n**18n;
-const st={nextOpen:0,end:0,session:0,history:[],demoOpen:false,otCost:5e24,tipPot:0.0137,gamePot:0.041,happy:0,
+const st={nextOpen:0,end:0,session:0,history:[],demoOpen:false,needsBell:false,otCost:5e24,tipPot:live?null:0.0137,gamePot:live?null:0.041,happy:0,
   note:{text:"",by:"",burned:0n},minBurn:100000n*E18,owed:0n,deeds:[]};
 
 const pad=n=>String(n).padStart(2,"0");
@@ -606,7 +607,7 @@ const feeAt=e=>e>=FEE_DECAY?1:1+79*((FEE_DECAY-e)/FEE_DECAY)**2;
 const short=a=>a?a.slice(0,6)+"…"+a.slice(-4):"";
 const tokFmt=w=>Number(w/E18).toLocaleString("en");
 const ethFmt=w=>{const n=Number(w)/1e18;return n===0?"0":n<0.0001?"<0.0001":n.toFixed(n<1?4:3)};
-function toWei(str){str=String(str).trim().replace(/,/g,"");if(!/^\d*\.?\d*$/.test(str)||str===""||str===".")return null;const [i,f=""]=str.split(".");return BigInt(i||"0")*E18+BigInt((f+"0".repeat(18)).slice(0,18))}
+function toWei(str){str=String(str).trim().replace(/\s/g,"");if(str.includes(",")){if(str.includes(".")||(str.match(/,/g)||[]).length>1)return null;str=/^[1-9]\d{0,2},\d{3}$/.test(str)?str.replace(",",""):str.replace(",",".")}if(!/^\d*\.?\d*$/.test(str)||str===""||str===".")return null;const [i,f=""]=str.split(".");return BigInt(i||"0")*E18+BigInt((f+"0".repeat(18)).slice(0,18))}
 
 /* clock ticks */
 $("ticks").innerHTML=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,r1=i%3?38:34,x1=50+r1*Math.sin(a),y1=50-r1*Math.cos(a),x2=50+42*Math.sin(a),y2=50-42*Math.cos(a);return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#1d1d1d" stroke-width="${i%3?2:3.5}"/>`}).join("");
@@ -657,16 +658,22 @@ const num=h=>BigInt(h&&h!=="0x"?h:"0x0");
 function decodeString(hex,wordIndex){const w=i=>hex.slice(2+i*64,2+(i+1)*64);const off=Number(BigInt("0x"+w(wordIndex)))/32;const len=Number(BigInt("0x"+w(off)));const bytes=hex.slice(2+(off+1)*64,2+(off+1)*64+len*2);return new TextDecoder().decode(new Uint8Array(bytes.match(/../g)?.map(b=>parseInt(b,16))||[]))}
 
 async function loadLive(){
-  st.nextOpen=Number(num(await call(SEL.nextOpen)));
-  st.end=Number(num(await call(SEL.sessionEnd)));
-  st.otCost=Number(num(await call(SEL.overtimeCost)));
-  st.happy=Number(num(await call(SEL.happySession)))===Number(num(await call(SEL.sessionNumber)))?Number(num(await call(SEL.happyStart))):0;
-  if(CONFIG.shop){st.tipPot=Number(num(await callAt(CONFIG.shop,SEL.tipPot)))/1e18;st.gamePot=Number(num(await callAt(CONFIG.shop,SEL.gamePot)))/1e18;}
-  st.session=Number(num(await call(SEL.sessionNumber)));
-  if(CONFIG.notes){
-    const r=await callAt(CONFIG.notes,SEL.current);
-    st.note={by:"0x"+r.slice(26,66),burned:num("0x"+r.slice(66,130)),text:decodeString(r,2).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,"")};
-    st.minBurn=num(await callAt(CONFIG.notes,SEL.minBurn));
+  const H=CONFIG.hook,calls=[{to:H,data:SEL.nextOpen},{to:H,data:SEL.sessionEnd},{to:H,data:SEL.overtimeCost},{to:H,data:SEL.happySession},{to:H,data:SEL.sessionNumber},{to:H,data:SEL.happyStart},{to:H,data:SEL.marketStatus},{to:MC3,data:"0x0f28c97d"}];
+  if(CONFIG.shop)calls.push({to:CONFIG.shop,data:SEL.tipPot},{to:CONFIG.shop,data:SEL.gamePot});
+  if(CONFIG.notes)calls.push({to:CONFIG.notes,data:SEL.current},{to:CONFIG.notes,data:SEL.minBurn});
+  const r=await rpcBatch(calls);
+  if(r.slice(0,8).some(x=>!x))throw new Error("read failed");
+  const w=x=>num(x),k=8;
+  st.nextOpen=Number(w(r[0]));st.end=Number(w(r[1]));st.otCost=Number(w(r[2]));st.session=Number(w(r[4]));
+  st.happy=Number(w(r[3]))===st.session?Number(w(r[5])):0;
+  st.needsBell=num("0x"+r[6].slice(130,194))===1n;
+  chainOffset=Number(w(r[7]))-Date.now()/1000;
+  let o=k;
+  if(CONFIG.shop){if(r[o])st.tipPot=Number(w(r[o]))/1e18;if(r[o+1])st.gamePot=Number(w(r[o+1]))/1e18;o+=2}
+  if(CONFIG.notes&&r[o]&&r[o+1]){
+    const c=r[o];
+    st.note={by:"0x"+c.slice(26,66),burned:num("0x"+c.slice(66,130)),text:decodeString(c,2).replace(/[\u0000-\u001f\u007f\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,"")};
+    st.minBurn=num(r[o+1]);
   }
   try{
     const logs=await rpc("eth_getLogs",[{address:CONFIG.hook,topics:[BELL_TOPIC],fromBlock:"0x"+(CONFIG.fromBlock||0).toString(16),toBlock:"latest"}]);
@@ -703,9 +710,9 @@ function renderHours(){
     const label=isNext?(h.t>now?"Next: "+fmtLocal(h.t):"Open now"):fmtLocal(h.t);
     return `<div class="tr${isNext?" next":""}"><span class="n">No. ${h.n}</span><span class="when">${label}</span><span class="t">${fmtUTC(h.t)}</span></div>`}).join("");
 }
-function isOpen(){const now=Date.now()/1000;return st.nextOpen&&now>=st.nextOpen&&now<(st.end||st.nextOpen+SESSION)}
+function isOpen(){const now=nowS();return st.nextOpen&&now>=st.nextOpen&&now<(st.end||st.nextOpen+SESSION)}
 function tick(){
-  const now=Date.now()/1000,o=st.nextOpen;
+  const now=nowS(),o=st.nextOpen;
   if(!o)return;
   const end=st.end||o+SESSION;
   const open=now>=o&&now<end,needsBell=now>=end;
@@ -745,25 +752,27 @@ function tick(){
 $("guessHour").innerHTML=Array.from({length:24},(_,h)=>`<option value="${h}">${pad(h)}:00 UTC</option>`).join("");
 function renderCounter(){
   $("otCost").textContent=st.otCost?Math.round(st.otCost/1e18).toLocaleString("en"):"Maxed out";
-  $("gamePot").textContent=st.gamePot.toFixed(4)+" ETH";
-  $("tipNote").textContent="Tip jar: "+st.tipPot.toFixed(4)+" ETH";
+  $("gamePot").textContent=st.gamePot==null?"—":st.gamePot.toFixed(4)+" ETH";
+  $("tipNote").textContent="Tip jar: "+(st.tipPot==null?"—":st.tipPot.toFixed(4)+" ETH");
 }
+/* notes are paid for by strangers: hide anything that looks like an address, a link or a handle */
+const maskNote=t=>t.replace(/0x[0-9a-fA-F]{6,}/g,"[address hidden]").replace(/(https?:\/\/|www\.)\S+/gi,"[link hidden]").replace(/\b[a-z0-9-]+\.(xyz|com|io|org|net|app|fun|finance|gg|co|me|link|site|online|top|vip|club|pro|ai)\b\S*/gi,"[link hidden]").replace(/@[A-Za-z0-9_]{2,}/g,"[handle hidden]");
 function renderNote(){
-  const n=st.note;
+  const n={...st.note,text:maskNote(st.note.text||"")};
   $("doorText").textContent=n.text;$("doorBy").textContent=n.text?`${tokFmt(n.burned)} $CLOSED burned`:"";
   const card=$("noteCard");card.textContent="";
   card.append(document.createTextNode(n.text||"The door is bare."));
-  const sm=document.createElement("small");sm.textContent=n.text?`Taped up by ${short(n.by)} for ${tokFmt(n.burned)} $CLOSED. Beat it with ${tokFmt(n.burned+E18)} or more.`:`Be the first this opening. Minimum ${tokFmt(st.minBurn)} $CLOSED.`;card.append(sm);
+  const sm=document.createElement("small");sm.textContent=n.text?`A paid note from ${short(n.by)}, not from the shop. ${tokFmt(n.burned)} $CLOSED burned. Beat it with ${tokFmt(n.burned+E18)} or more.`:`Be the first this opening. Minimum ${tokFmt(st.minBurn)} $CLOSED.`;card.append(sm);
   if(document.activeElement!==$("noteBurn"))$("noteBurn").value=String((n.text?n.burned+E18:st.minBurn)/E18);
 }
 function renderDeeds(){
   const me=wallet.addr?wallet.addr.toLowerCase():"";
-  const nowS=Date.now()/1000,openH=st.nextOpen?new Date(st.nextOpen*1000).getUTCHours():-1;
+  const nowT=nowS(),openH=st.nextOpen?new Date(st.nextOpen*1000).getUTCHours():-1;
   $("myOwed").textContent=ethFmt(st.owed)+" ETH";$("claimBtn").hidden=!(st.owed>0n);
   $("cells").innerHTML=st.deeds.map((d,h)=>{
     const mine=d.owner&&d.owner.toLowerCase()===me;
     const status=!d.owner?"Nobody yet":mine?"Yours":short(d.owner);
-    const earn=d.owner&&d.earnFrom>nowS?`Earning from ${fmtLocal(d.earnFrom)}`:d.owner?"Earning":"Share goes to the pot";
+    const earn=d.owner&&d.earnFrom>nowT?`Earning from ${fmtLocal(d.earnFrom)}`:d.owner?"Earning":"Share goes to the pot";
     const btn=mine?"":`<button type="button" data-take="${h}">Take for ${tokShort(d.price)}</button>`;
     return `<div class="cell${mine?" mine":""}${h===openH?" now":""}"><span class="h">${pad(h)}:00</span><span class="o">${status}</span><span class="e">${earn}</span>${btn}</div>`}).join("");
 }
@@ -788,7 +797,7 @@ function onWallet(s){
   try{s.address?localStorage.setItem("closed.login","1"):localStorage.removeItem("closed.login")}catch(e){}
   const b=$("loginBtn");b.textContent=s.address?short(s.address):"Log in";b.classList.toggle("on",!!s.address);
   $("acctAddr").textContent=s.address||"";$("exportBtn").hidden=!s.embedded;
-  if(!s.address){$("acctPanel").hidden=true;b.setAttribute("aria-expanded","false")}
+  if(!s.address){$("acctPanel").hidden=true;b.setAttribute("aria-expanded","false");st.owed=0n}
   if(s.address){loadBalances();loadDeeds()}
   renderDeeds();quote();
 }
@@ -797,7 +806,7 @@ async function ensureLogin(){
   await loadBridge();
   if(!window.closedWallet.state.address){
     await window.closedWallet.login();
-    for(let i=0;i<600&&!window.closedWallet.state.address;i++)await sleep(500);
+    for(let i=0;i<180&&!window.closedWallet.state.address;i++)await sleep(500);
     if(!window.closedWallet.state.address)throw new Error("not logged in");
   }
   return window.closedWallet.state.address;
@@ -830,10 +839,13 @@ async function expandSteps(steps,from){
   }
   return out;
 }
-async function waitReceipt(hash){for(let i=0;i<60;i++){const r=await rpc("eth_getTransactionReceipt",[hash]);if(r)return r;await sleep(1000)}throw new Error("still pending, check your wallet")}
+async function waitReceipt(hash){for(let i=0;i<90;i++){const r=await rpc("eth_getTransactionReceipt",[hash]);if(r)return r;await sleep(1000)}throw new Error(`sent, but no receipt yet. Check ${CONFIG.explorer}/tx/${hash} before trying again`)}
+let busy=false;
 async function act(label,steps,msgEl,after){
   const m=msgEl||$("actMsg");
   if(!live){m.textContent=`${label}: works once the shop is live.`;return}
+  if(busy){m.textContent="Another action is still running. Wait for it to finish.";return}
+  busy=true;document.querySelectorAll("button.oval,#till button[type=submit]").forEach(b=>b.disabled=true);
   try{
     const from=await ensureLogin();
     const list=await expandSteps(steps,from);
@@ -848,9 +860,12 @@ async function act(label,steps,msgEl,after){
     m.textContent=`${label}: done.`;
     loadBalances();refresh();if(after)after();
   }catch(e){m.textContent=`${label} didn't go through: ${(e&&(e.shortMessage||e.message))||e}`}
+  finally{busy=false;document.querySelectorAll("button.oval,#till button[type=submit]").forEach(b=>b.disabled=false)}
 }
-$("otBtn").addEventListener("click",()=>act("Overtime",[...approveIfNeeded(CONFIG.hook,BigInt(Math.round(st.otCost/1e18))*E18),[CONFIG.hook,SEL.buyOvertime]]));
-$("guessBtn").addEventListener("click",()=>act("Guess",[...approveIfNeeded(CONFIG.shop,100000n*E18),[CONFIG.shop,SEL.guess+word($("guessHour").value)]]));
+$("otBtn").addEventListener("click",async()=>{if(live&&!isOpen()){$("actMsg").textContent="Overtime can only be bought while the shop is open.";return}
+  let cost=BigInt(Math.round(st.otCost/1e18))*E18;try{if(live)cost=num(await call(SEL.overtimeCost))}catch(e){}
+  act("Overtime",[...approveIfNeeded(CONFIG.hook,cost),[CONFIG.hook,SEL.buyOvertime]])});
+$("guessBtn").addEventListener("click",()=>{if(live&&st.needsBell){$("actMsg").textContent="The next opening is being drawn right now. Try again in a minute.";return}act("Guess",[...approveIfNeeded(CONFIG.shop,100000n*E18),[CONFIG.shop,SEL.guess+word($("guessHour").value)]])});
 $("checkBtn").addEventListener("click",()=>act("Check-in",[[CONFIG.shop,SEL.checkIn]]));
 /* guessing game: settle and claim any of the last few rounds this wallet won */
 $("claimGameBtn").addEventListener("click",async()=>{
@@ -862,8 +877,9 @@ $("claimGameBtn").addEventListener("click",async()=>{
       const g=Number(num(await callAt(CONFIG.shop,SEL.guessOf+word(r)+addrWord(me))));if(g===255)continue;
       const rd=await callAt(CONFIG.shop,SEL.rounds+word(r));const settled=num("0x"+rd.slice(2,66))===1n;
       let win;
-      if(settled){win=Number(num("0x"+rd.slice(66,130)))}else{const t=Number(num(await call(SEL.openTimeOf+word(r+1))));if(!t)continue;win=Math.floor(t/3600)%24;steps.push([CONFIG.shop,SEL.settle+word(r)])}
+      if(settled){win=Number(num("0x"+rd.slice(66,130)))}else{const t=Number(num(await call(SEL.openTimeOf+word(r+1))));if(!t)continue;win=Math.floor(t/3600)%24}
       if(g!==win)continue;
+      if(!settled)steps.push([CONFIG.shop,SEL.settle+word(r)]);
       if(num(await callAt(CONFIG.shop,SEL.claimedG+word(r)+addrWord(me)))===1n)continue;
       steps.push([CONFIG.shop,SEL.claimG+word(r)]);
     }
@@ -887,6 +903,7 @@ $("bellBtn").addEventListener("click",()=>ringFlow($("bellNote")));
 /* door note */
 $("noteForm").addEventListener("submit",e=>{
   e.preventDefault();
+  if(live&&st.needsBell){$("noteMsg").textContent="The shop just closed and the next opening is being drawn. A note now would be wiped. Try in a minute.";return}
   const text=$("noteText").value.trim(),bytes=new TextEncoder().encode(text);
   if(!bytes.length||bytes.length>100){$("noteMsg").textContent="Write 1 to 100 characters.";return}
   const burn=toWei($("noteBurn").value);
@@ -928,9 +945,10 @@ $("till").addEventListener("submit",async e=>{
   if(!live){$("tradeMsg").textContent="The register works once the shop is live.";return}
   await quote();const q=lastQuote;
   if(!q){$("tradeMsg").textContent="Enter an amount while the shop is open.";return}
-  const deadline=Math.floor(Date.now()/1000)+300,min=q.out*SLIP/100n;
-  if(q.side==="buy")act("Buy",[[CONFIG.router,SEL.buy+word(min)+word(deadline),q.amt]],$("tradeMsg"),quote);
-  else act("Sell",[...approveIfNeeded(CONFIG.router,q.amt),[CONFIG.router,SEL.sell+word(q.amt)+word(min)+word(deadline)]],$("tradeMsg"),quote);
+  const deadline=Math.floor(nowS())+300,min=q.out*SLIP/100n;
+  if(q.side==="buy"&&q.amt>E18/2&&!confirm(`Buy with ${ethFmt(q.amt)} ETH? That's a big order for this pool.`))return;
+  if(q.side==="buy")act(`Buy with ${ethFmt(q.amt)} ETH`,[[CONFIG.router,SEL.buy+word(min)+word(deadline),q.amt]],$("tradeMsg"),quote);
+  else act(`Sell ${tokFmt(q.amt)} $CLOSED`,[...approveIfNeeded(CONFIG.router,q.amt),[CONFIG.router,SEL.sell+word(q.amt)+word(min)+word(deadline)]],$("tradeMsg"),quote);
 });
 
 /* copy */
@@ -1072,7 +1090,7 @@ function describe(l){
   if(k===TOPIC.buyback)return{burn:w[1],buyEth:w[0],txt:`Buyback: ${ethFmt(w[0])} ETH bought ${tokShort(w[1])} $CLOSED, burned`};
   if(k===TOPIC.doorbuster)return{burn:w[1],txt:`Opening fees of shop #${BigInt(l.topics[1])}: ${ethFmt(w[0])} ETH into the buyback vault, ${tokShort(w[1])} $CLOSED burned`};
   if(k===TOPIC.fees)return{burn:w[5],txt:`Fees split: ${ethFmt(w[0])} development · ${ethFmt(w[1])} buyback · ${ethFmt(w[2])} shop · ${ethFmt(w[3])} deeds (ETH)`};
-  if(k===TOPIC.ringTip)return{paid:w[2],txt:`Bell rung by ${short(addrHex(l.data.slice(0,66)))}: ${ethFmt(w[2])} ETH tip`};
+  if(k===TOPIC.ringTip){if(w[1]===0n)return null;return{paid:w[2],txt:`Bell rung by ${short(addrHex(l.data.slice(0,66)))}: ${ethFmt(w[2])} ETH tip`}}
   if(k===TOPIC.settled)return{txt:`Guess game #${BigInt(l.topics[1])}: opened at ${String(w[0]).padStart(2,"0")}:00 UTC, ${w[1]} winner${w[1]===1n?"":"s"}, ${ethFmt(w[2])} ETH each`};
   if(k===TOPIC.prize)return{paid:w[1],txt:`Guess prize claimed: ${ethFmt(w[1])} ETH`};
   if(k===TOPIC.taken)return{burn:w[0],txt:`Deed ${String(BigInt(l.topics[1])).padStart(2,"0")}:00 taken: ${tokShort(w[0])} $CLOSED burned`};
@@ -1113,7 +1131,7 @@ if(live){
   const set=(id,v)=>{$(id).textContent=v||"—"};
   set("caToken",CONFIG.token);set("caHook",CONFIG.hook);set("caLocker",CONFIG.locker);set("caShop",CONFIG.shop);set("caDeeds",CONFIG.deeds);set("caNotes",CONFIG.notes);set("caRouter",CONFIG.router);
   if(CONFIG.token)$("uniLink").href=CONFIG.uniswap+"?chain=robinhood&outputCurrency="+CONFIG.token;
-  setInterval(refresh,15000);setInterval(loadDeeds,60000);loadDeeds();loadReceipts();setInterval(loadReceipts,60000);loadDraws();setInterval(loadDraws,300000);
+  setInterval(refresh,15000);setInterval(loadDeeds,60000);loadDeeds();loadReceipts();setInterval(loadReceipts,60000);setInterval(()=>{if(isOpen()&&!busy)quote()},4000);loadDraws();setInterval(loadDraws,300000);
 }else{
   $("demo").hidden=false;
   $("demoFlip").addEventListener("click",()=>{st.demoOpen=!st.demoOpen;refresh();quote()});

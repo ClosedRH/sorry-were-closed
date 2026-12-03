@@ -34,7 +34,15 @@ window.closedWallet = {
     if (!w) throw new Error('Log in first');
     if (w.chainId !== 'eip155:4663') await w.switchChain(4663);
     const p = await w.getEthereumProvider();
-    const t = {from: w.address, to: tx.to, data: tx.data || '0x'};
+    // ask the wallet itself which chain it is on right before sending: a cached value can be stale,
+    // and the same address on another chain has no shop, so ETH sent there would be lost
+    let cid = await p.request({method: 'eth_chainId'});
+    if (String(cid).toLowerCase() !== '0x1237') {
+      await w.switchChain(4663);
+      cid = await p.request({method: 'eth_chainId'});
+      if (String(cid).toLowerCase() !== '0x1237') throw new Error('your wallet is not on Robinhood Chain. Switch networks and try again');
+    }
+    const t = {from: w.address, to: tx.to, data: tx.data || '0x', chainId: '0x1237'};
     if (tx.value) t.value = '0x' + BigInt(tx.value).toString(16);
     if (tx.gas) t.gas = '0x' + BigInt(tx.gas).toString(16);
     return p.request({method: 'eth_sendTransaction', params: [t]});
@@ -44,7 +52,8 @@ window.closedWallet = {
 function Bridge() {
   const {ready, authenticated, login, logout, exportWallet} = usePrivy();
   const {wallets} = useWallets();
-  const wallet = wallets[0] || null;
+  // prefer the wallet Privy made for this login; otherwise the first connected one
+  const wallet = wallets.find(w => w.walletClientType === 'privy') || wallets[0] || null;
   useEffect(() => {
     api = {login, logout, exportWallet, wallet};
     bridge.ready = ready;
