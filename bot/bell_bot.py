@@ -206,6 +206,35 @@ class XPoster:
         return False
 
 
+# X wording: a shopkeeper's voice, a few versions picked at random so the feed doesn't read like a bot
+def _pick(options, n):
+    return options[n % len(options)] if n else RNG.choice(options)
+
+
+def x_schedule(n, t):
+    return _pick([
+        f"🔔 Next opening is set.\nShop #{n} opens {fmt(t)}.\n\nWe're only open for an hour, and somewhere in there fees are on the house for 3 minutes. See you then ☕",
+        f"🔔 Mark your calendar: Shop #{n} opens {fmt(t)}.\n\nOne hour, then we lock up again. Keep an eye out for the surprise happy hour 🍹",
+        f"🔔 The bell has spoken. Shop #{n} opens {fmt(t)}.\n\nCome by while the lights are on. Happy hour shows up unannounced.",
+    ], n)
+
+
+def x_open(n, end):
+    return _pick([
+        f"🟢 We're open! Shop #{n} is serving until {fmt(end)}.\n\nCome on in.",
+        f"🟢 Lights on, door unlocked. Shop #{n} is open until {fmt(end)}.",
+        f"🟢 Open for business. Shop #{n} closes at {fmt(end)}, so don't be late.",
+    ], n)
+
+
+def x_happy(n, left):
+    return _pick([
+        f"🍹 Happy hour at Shop #{n}! 0% pool fee for the next {left} minutes.",
+        f"🍹 Surprise: it's happy hour. No pool fee at Shop #{n} for {left} minutes.",
+        f"🍹 Happy hour just started. Fees are on the house for {left} minutes.",
+    ], n)
+
+
 XP = None
 
 
@@ -275,7 +304,7 @@ def step(st, ringer):
     if st.get("announced_open") != nxt and not m["needsBell"]:
         if now < nxt:
             announce(f"🔔 Shop #{m['session']} opens {fmt(nxt)}\nOne hour only. Opening fee starts at 80% and falls to 1% in 2 minutes, and all of it buys back and burns $CLOSED; big buys pay extra for 5.\nSomewhere between minute 10 and 50: a surprise happy hour, 0% fee for 3 minutes.\nHow this time was drawn, checked from the chain: sorrywereclosed.xyz/#draws",
-                     x_text=f"🔔 Shop #{m['session']} opens {fmt(nxt)}\n\nOne hour only. Somewhere inside it, an unannounced happy hour: 0% fee for 3 minutes.", st=st)
+                     x_text=x_schedule(m['session'], nxt), st=st)
         st["announced_open"] = nxt
         st["sent"] = []
 
@@ -293,7 +322,7 @@ def step(st, ringer):
     if m["open"]:
         if "open" not in sent:
             announce(f"🟢 WE'RE OPEN. Shop #{m['session']} closes at {fmt(m['end'])}.",
-                     x_text=f"🟢 WE'RE OPEN. Shop #{m['session']} closes at {fmt(m['end'])}.", st=st)
+                     x_text=x_open(m['session'], m['end']), st=st)
             sent.add("open")
         if not m["happy"] and HAPPY_FROM <= m["elapsed"] < HAPPY_FROM + HAPPY_SLOTS * HAPPY_LEN:
             slot = (m["elapsed"] - HAPPY_FROM) // HAPPY_LEN
@@ -304,7 +333,7 @@ def step(st, ringer):
         if m["happy"] and m["happy"] <= m["now"] < m["happy"] + HAPPY_LEN and "happy" not in sent:
             left = max(1, (m["happy"] + HAPPY_LEN - m["now"] + 59) // 60)
             announce(f"🍹 HAPPY HOUR. 0% pool fee for the next {left} minutes.",
-                     x_text=f"🍹 HAPPY HOUR at Shop #{m['session']}. 0% pool fee for the next {left} minutes. Go.", st=st)
+                     x_text=x_happy(m['session'], left), st=st)
             sent.add("happy")
         elif m["happy"] and now >= m["happy"] + HAPPY_LEN:
             sent.add("happy")  # missed window (restart): don't announce late
