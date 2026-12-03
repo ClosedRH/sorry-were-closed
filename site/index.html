@@ -753,8 +753,7 @@ const wallet={addr:null,embedded:false};
 function loadBridge(){
   if(window.closedWallet)return Promise.resolve();
   if(loadBridge.p)return loadBridge.p;
-  window.CLOSED_PRIVY={appId:CONFIG.privyAppId,rpc:CONFIG.rpc};
-  window.CLOSED_PRIVY={rpc:location.origin+"/rpc"};
+  window.CLOSED_PRIVY={appId:CONFIG.privyAppId,rpc:location.origin+"/rpc"};
   loadBridge.p=new Promise((res,rej)=>{const s=document.createElement("script");s.src=CONFIG.privyBridge;s.async=true;s.onload=()=>{if(!window.closedWallet){loadBridge.p=null;rej(new Error("couldn't start. Reload the page and try again"));return}window.closedWallet.onChange(onWallet);res()};s.onerror=()=>{loadBridge.p=null;rej(new Error("Couldn't load the login. Check your connection."))};document.head.appendChild(s)});
   return loadBridge.p;
 }
