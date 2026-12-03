@@ -206,33 +206,111 @@ class XPoster:
         return False
 
 
-# X wording: a shopkeeper's voice, a few versions picked at random so the feed doesn't read like a bot
-def _pick(options, n):
-    return options[n % len(options)] if n else RNG.choice(options)
+# ---- wording ----
+# Each message has several versions. One is picked at random, never the same as last time for that message.
+_LAST = {}
+
+
+def _pick(kind, options):
+    choices = [o for o in options if o != _LAST.get(kind)] or options
+    text = RNG.choice(choices)
+    _LAST[kind] = text
+    return text
+
+
+DRAWS = "sorrywereclosed.xyz/#draws"
+FEES_LINE = ("The first 2 minutes cost 80% falling to 1%, and every bit of that goes to buyback and burn. "
+             "Somewhere between minute 10 and 50, a 3-minute happy hour with no pool fee.")
+
+
+def tg_schedule(n, t):
+    return _pick("tg_schedule", [
+        f"🔔 Shop #{n} opens {fmt(t)}.\nOne hour, then we lock up again.\n{FEES_LINE}\nHow this time was drawn: {DRAWS}",
+        f"🔔 The bell has rung. Next opening: Shop #{n}, {fmt(t)}.\nSet an alarm, we won't wait.\n{FEES_LINE}\nDraw, checked from the chain: {DRAWS}",
+        f"🔔 New hours on the door: Shop #{n} opens {fmt(t)}.\nNobody picked this time, not even us.\n{FEES_LINE}\nCheck the draw yourself: {DRAWS}",
+        f"🔔 Shop #{n} is booked for {fmt(t)}.\nSixty minutes of business, then the shutters come down.\n{FEES_LINE}\nHow it was drawn: {DRAWS}",
+    ])
+
+
+def tg_hour(n, t):
+    return _pick("tg_hour", [
+        f"⏰ About an hour until Shop #{n} opens ({fmt(t)}).",
+        f"⏰ One hour to go. Shop #{n} opens {fmt(t)}. Top up your wallet now, not at the bell.",
+        f"⏰ We open in about an hour ({fmt(t)}). The kettle's on.",
+        f"⏰ Heads up: Shop #{n} opens in roughly an hour, {fmt(t)}.",
+    ])
+
+
+def tg_ten(n):
+    return _pick("tg_ten", [
+        "⏰ 10 minutes to the opening bell. Sorry, we're still closed.",
+        f"⏰ 10 minutes. Shop #{n} is sweeping the floor.",
+        "⏰ Ten minutes. Remember: the first 2 minutes are the expensive ones.",
+        "⏰ 10 minutes to go. Keys are in the door.",
+    ])
+
+
+def tg_open(n, end):
+    return _pick("tg_open", [
+        f"🟢 We're open! Shop #{n} closes at {fmt(end)}.",
+        f"🟢 Lights on, door unlocked. Shop #{n} is open until {fmt(end)}.",
+        f"🟢 Open for business. Shop #{n} closes at {fmt(end)}. Fee drops to 1% two minutes in.",
+        f"🟢 Come on in, Shop #{n} is open until {fmt(end)}.",
+    ])
+
+
+def tg_happy(n, left):
+    return _pick("tg_happy", [
+        f"🍹 HAPPY HOUR. 0% pool fee for the next {left} minutes.",
+        f"🍹 Surprise! Fees are on the house for {left} minutes.",
+        f"🍹 Happy hour at Shop #{n}: no pool fee for {left} minutes.",
+        f"🍹 It's happy hour. {left} minutes, zero fee. Go.",
+    ])
+
+
+def tg_overtime(n, end):
+    return _pick("tg_overtime", [
+        f"⏱️ Someone bought overtime! Shop #{n} now closes at {fmt(end)}.",
+        f"⏱️ Five more minutes, paid in burned $CLOSED. Shop #{n} closes at {fmt(end)}.",
+        f"⏱️ Overtime! The door stays open until {fmt(end)}.",
+    ])
+
+
+def tg_close(n):
+    return _pick("tg_close", [
+        "🔴 Sorry, we're closed. Drawing the next opening time…",
+        f"🔴 Shop #{n} is closed. Counting the till and drawing the next opening…",
+        "🔴 That's a wrap. Door's locked. The next opening is being drawn now.",
+        "🔴 Closed! Thanks for stopping by. Next time coming up shortly.",
+    ])
 
 
 def x_schedule(n, t):
-    return _pick([
+    return _pick("x_schedule", [
         f"🔔 Next opening is set.\nShop #{n} opens {fmt(t)}.\n\nWe're only open for an hour, and somewhere in there fees are on the house for 3 minutes. See you then ☕",
         f"🔔 Mark your calendar: Shop #{n} opens {fmt(t)}.\n\nOne hour, then we lock up again. Keep an eye out for the surprise happy hour 🍹",
         f"🔔 The bell has spoken. Shop #{n} opens {fmt(t)}.\n\nCome by while the lights are on. Happy hour shows up unannounced.",
-    ], n)
+        f"🔔 Shop #{n}: {fmt(t)}.\n\nDrawn on-chain, picked by nobody. One hour only.",
+        f"🔔 New hours on the door.\nShop #{n} opens {fmt(t)}.\n\nWe'll leave the light on 🕯️",
+    ])
 
 
 def x_open(n, end):
-    return _pick([
+    return _pick("x_open", [
         f"🟢 We're open! Shop #{n} is serving until {fmt(end)}.\n\nCome on in.",
         f"🟢 Lights on, door unlocked. Shop #{n} is open until {fmt(end)}.",
         f"🟢 Open for business. Shop #{n} closes at {fmt(end)}, so don't be late.",
-    ], n)
+        f"🟢 The sign just flipped. Shop #{n} is open until {fmt(end)}.",
+    ])
 
 
 def x_happy(n, left):
-    return _pick([
+    return _pick("x_happy", [
         f"🍹 Happy hour at Shop #{n}! 0% pool fee for the next {left} minutes.",
         f"🍹 Surprise: it's happy hour. No pool fee at Shop #{n} for {left} minutes.",
         f"🍹 Happy hour just started. Fees are on the house for {left} minutes.",
-    ], n)
+        f"🍹 Psst. Shop #{n}, happy hour, {left} minutes, zero fee.",
+    ])
 
 
 XP = None
@@ -303,7 +381,7 @@ def step(st, ringer):
     # new schedule seen
     if st.get("announced_open") != nxt and not m["needsBell"]:
         if now < nxt:
-            announce(f"🔔 Shop #{m['session']} opens {fmt(nxt)}\nOne hour only. Opening fee starts at 80% and falls to 1% in 2 minutes, and all of it buys back and burns $CLOSED; big buys pay extra for 5.\nSomewhere between minute 10 and 50: a surprise happy hour, 0% fee for 3 minutes.\nHow this time was drawn, checked from the chain: sorrywereclosed.xyz/#draws",
+            announce(tg_schedule(m['session'], nxt),
                      x_text=x_schedule(m['session'], nxt), st=st)
         st["announced_open"] = nxt
         st["sent"] = []
@@ -316,12 +394,12 @@ def step(st, ringer):
     if not m["open"] and not m["needsBell"]:
         left = nxt - now
         if left <= 3600 and left > 600:
-            once("60", f"⏰ $CLOSED opens in about an hour ({fmt(nxt)}).")
+            once("60", tg_hour(m["session"], nxt))
         elif 0 < left <= 600:
-            once("10", "⏰ 10 minutes to the opening bell. Sorry, we're still closed.")
+            once("10", tg_ten(m["session"]))
     if m["open"]:
         if "open" not in sent:
-            announce(f"🟢 WE'RE OPEN. Shop #{m['session']} closes at {fmt(m['end'])}.",
+            announce(tg_open(m['session'], m['end']),
                      x_text=x_open(m['session'], m['end']), st=st)
             sent.add("open")
         if not m["happy"] and HAPPY_FROM <= m["elapsed"] < HAPPY_FROM + HAPPY_SLOTS * HAPPY_LEN:
@@ -332,16 +410,16 @@ def step(st, ringer):
                 m = read_market()
         if m["happy"] and m["happy"] <= m["now"] < m["happy"] + HAPPY_LEN and "happy" not in sent:
             left = max(1, (m["happy"] + HAPPY_LEN - m["now"] + 59) // 60)
-            announce(f"🍹 HAPPY HOUR. 0% pool fee for the next {left} minutes.",
+            announce(tg_happy(m['session'], left),
                      x_text=x_happy(m['session'], left), st=st)
             sent.add("happy")
         elif m["happy"] and now >= m["happy"] + HAPPY_LEN:
             sent.add("happy")  # missed window (restart): don't announce late
         if st.get("end_seen", {}).get(str(nxt), m["end"]) < m["end"]:
-            announce(f"⏱️ Overtime bought! Shop #{m['session']} now closes at {fmt(m['end'])}.")
+            announce(tg_overtime(m['session'], m['end']))
         st["end_seen"] = {str(nxt): m["end"]}
     if m["needsBell"]:
-        once("close", "🔴 Sorry, we're closed. Drawing the next opening time…")
+        once("close", tg_close(m["session"]))
     st["sent"] = sorted(sent)
 
     # close out the session's fees before the bell, so the next opening's doorbuster batch holds only its own fees
