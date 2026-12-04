@@ -14,14 +14,14 @@
 <meta property="og:title" content="Sorry We're Closed ($CLOSED): open one random hour a day">
 <meta property="og:description" content="A memecoin on Robinhood Chain that trades one random hour a day. The opening is drawn on-chain, liquidity is locked, and every buyback and burn is public.">
 <meta property="og:url" content="https://sorrywereclosed.xyz/">
-<meta property="og:image" content="https://sorrywereclosed.xyz/og-card.png">
+<meta property="og:image" content="https://sorrywereclosed.xyz/og-card-v2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A pixel-art shop at night with a $CLOSED sign">
+<meta property="og:image:alt" content="$CLOSED: open one random hour a day. A pixel-art shop at night with a Sorry, we're closed sign.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sorry We're Closed ($CLOSED)">
 <meta name="twitter:description" content="A memecoin on Robinhood Chain that trades one random hour a day. The opening is drawn on-chain, liquidity is locked, and every buyback and burn is public.">
-<meta name="twitter:image" content="https://sorrywereclosed.xyz/og-card.png">
+<meta name="twitter:image" content="https://sorrywereclosed.xyz/og-card-v2.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Instrument+Serif&family=Caveat+Brush&display=swap" rel="stylesheet">
 <style>
@@ -1216,9 +1216,9 @@ async function getLogsSafe(filter,maxSpan){
   return out;
 }
 const blockTimes={};
-async function stamp(logs){
+async function stamp(logs,max=40){
   const hasTs=l=>l.blockTimestamp&&parseInt(l.blockTimestamp,16)>0;
-  const need=[...new Set(logs.filter(l=>!hasTs(l)).map(l=>l.blockNumber))].filter(b=>!blockTimes[b]).slice(0,40);
+  const need=[...new Set(logs.filter(l=>!hasTs(l)).map(l=>l.blockNumber))].filter(b=>!blockTimes[b]).slice(0,max);
   await Promise.all(need.map(async b=>{try{blockTimes[b]=parseInt((await rpc("eth_getBlockByNumber",[b,false])).timestamp,16)}catch(e){}}));
   for(const l of logs)l.t=hasTs(l)?parseInt(l.blockTimestamp,16):(blockTimes[l.blockNumber]||0);
 }
@@ -1266,7 +1266,7 @@ async function loadReceipts(){
 }
 
 /* ---------- live shop floor (only while the shop is open) ---------- */
-const HAPPY_FROM=600,HAPPY_TO=2940; // the happy hour starts in one of 13 three-minute slots from minute 10; the last slot starts at minute 46
+const HAPPY_FROM=600,HAPPY_TO=2940; // the happy hour starts in one of 13 three-minute slots from minute 10, so it starts before minute 49 and is over by minute 52
 const TOPIC_TRANSFER="0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",ZERO32="0x"+"0".repeat(64);
 const fl={session:0,from:0,swaps:[],burned:0n,timer:null,busy:false,happySeen:0};
 const pct=f=>(f===0?"0":f<10?f.toFixed(1):String(Math.round(f)))+"%";
@@ -1291,13 +1291,16 @@ async function floorPoll(){
     if(r[2])st.end=Number(num(r[2]));
     const head=parseInt(await rpc("eth_blockNumber",[]),16);
     if(head<fl.from)return;
-    const range={fromBlock:"0x"+fl.from.toString(16),toBlock:"0x"+head.toString(16)};
+    // the first read reaches back to the bell (12 to 24 h of blocks), so it pages when a node refuses the range
     const [sw,bn]=await Promise.all([
-      rpc("eth_getLogs",[{address:POOL_MANAGER,topics:[TOPIC.swap,CONFIG.poolId],...range}]),
-      rpc("eth_getLogs",[{address:CONFIG.token,topics:[TOPIC_TRANSFER,null,ZERO32],...range}])]);
+      getLogsAll({address:POOL_MANAGER,topics:[TOPIC.swap,CONFIG.poolId]},fl.from,head),
+      getLogsAll({address:CONFIG.token,topics:[TOPIC_TRANSFER,null,ZERO32]},fl.from,head)]);
+    if(bn.length)await stamp(bn,120);
+    if(sw.length)await stamp(sw,120);
     fl.from=head+1;
-    for(const l of bn)fl.burned+=wordsOf(l.data)[0];
-    if(sw.length){await stamp(sw);fl.swaps=fl.swaps.concat(sw)}
+    // burns between the bell and the opening (door notes, deeds) belong to the closed hours, not to this opening
+    for(const l of bn)if(!l.t||l.t>=st.nextOpen)fl.burned+=wordsOf(l.data)[0];
+    fl.swaps=fl.swaps.concat(sw);
     renderFloorRows();
   }catch(e){}finally{fl.busy=false}
 }
@@ -1328,13 +1331,13 @@ function feeCurve(now,o,end){
   if(hs>0){d+=` L${x(hs)},${y(1)} L${x(hs)},${y(0)} L${x(hs+HAPPY_LEN)},${y(0)} L${x(hs+HAPPY_LEN)},${y(1)}`}
   d+=` L${x(D)},${y(1)}`;
   const grid=[0,20,40,60,80].map(f=>`<line x1="${L}" x2="${W-R}" y1="${y(f)}" y2="${y(f)}" stroke="#231f20" stroke-opacity=".12"/><text x="${L-6}" y="${y(f)+4}" text-anchor="end">${f}%</text>`).join("");
-  const ticks=(W<480?[[0,"bell"],[FEE_DECAY,"2 min"],[1800,"30"],[D,Math.round(D/60)+" min"]]:[[0,"bell"],[FEE_DECAY,"2 min"],[HAPPY_FROM,"10"],[1800,"30"],[HAPPY_TO+HAPPY_LEN,"49"],[D,Math.round(D/60)+" min"]]).map(([t,s])=>`<text x="${x(t)}" y="${H-12}" text-anchor="${t===0?"start":t===D?"end":"middle"}">${s}</text>`).join("");
+  const ticks=(W<480?[[0,"bell"],[FEE_DECAY,"2 min"],[1800,"30"],[D,Math.round(D/60)+" min"]]:[[0,"bell"],[FEE_DECAY,"2 min"],[HAPPY_FROM,"10"],[1800,"30"],[HAPPY_TO+HAPPY_LEN,"52"],[D,Math.round(D/60)+" min"]]).map(([t,s])=>`<text x="${x(t)}" y="${H-12}" text-anchor="${t===0?"start":t===D?"end":"middle"}">${s}</text>`).join("");
   const band=hs>0?`<rect x="${x(hs)}" y="${T}" width="${Math.max(2,x(hs+HAPPY_LEN)-x(hs))}" height="${PH}" fill="#feee71"/>`
-    :e<HAPPY_TO+HAPPY_LEN?`<rect x="${x(HAPPY_FROM)}" y="${T}" width="${x(HAPPY_TO+HAPPY_LEN)-x(HAPPY_FROM)}" height="${PH}" fill="#feee71" fill-opacity=".45"/><text x="${(x(HAPPY_FROM)+x(HAPPY_TO+HAPPY_LEN))/2}" y="${T+18}" text-anchor="middle">happy hour lands somewhere in here</text>`:"";
+    :e<HAPPY_TO?`<rect x="${x(HAPPY_FROM)}" y="${T}" width="${x(HAPPY_TO+HAPPY_LEN)-x(HAPPY_FROM)}" height="${PH}" fill="#feee71" fill-opacity=".45"/><text x="${(x(HAPPY_FROM)+x(HAPPY_TO+HAPPY_LEN))/2}" y="${T+18}" text-anchor="middle">happy hour lands somewhere in here</text>`:"";
   const fNow=st.happy&&now>=st.happy&&now<st.happy+HAPPY_LEN?0:feeAt(e);
   svgEl("feeCurve",`<rect x="${L}" y="${T}" width="${ZOOM*PW}" height="${PH}" fill="#ffc6a6" fill-opacity=".5"/>${band}${grid}<path d="${d}" fill="none" stroke="#245dc5" stroke-width="2.5" stroke-linejoin="round"/><line x1="${x(e)}" x2="${x(e)}" y1="${T}" y2="${T+PH}" stroke="#f04736" stroke-width="1.5"/><circle cx="${x(e)}" cy="${y(fNow)}" r="5" fill="#f04736"/>${ticks}`);
   $("curveNote").textContent=hs>0?`The first two minutes are drawn wider. This opening's happy hour started ${ms(hs)} after the bell.`
-    :`The first two minutes are drawn wider. Big buys pay extra for the first 5 minutes.${e<HAPPY_TO+HAPPY_LEN?" The happy hour hasn't hit yet.":" No happy hour was drawn this time."}`;
+    :`The first two minutes are drawn wider. Big buys pay extra for the first 5 minutes.${e<HAPPY_TO?" The happy hour hasn't hit yet.":" No happy hour was drawn this time."}`;
 }
 
 /* ---------- every opening + burns over time ---------- */
