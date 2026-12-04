@@ -327,6 +327,17 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
 .burnk b{color:var(--ink);font-weight:500;font-size:clamp(22px,2.4vw,30px);font-variant-numeric:tabular-nums;margin-right:6px}
 .hist .mb{display:none}
 @media(max-width:640px){.hist .tr{grid-template-columns:3.6em minmax(0,1fr) auto}.hist .tr .x{display:none}.hist .mb{display:inline}}
+/* the regulars */
+.regs .tr{grid-template-columns:3.2em minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)}
+.regs .tr.hd{color:var(--sub);font-size:14px;padding:8px 0}
+.regs .tr small{display:block;color:var(--sub);font-size:14px}
+.regs .tr a{color:var(--cobalt)}
+.regs .tr.me .n,.regs .tr.me .w{color:var(--red)}
+.regs .tr .w{font:15px ui-monospace,Menlo,monospace;white-space:nowrap}
+.regs .empty{padding:14px 0;color:var(--sub);border-bottom:1px solid var(--rule)}
+.regs .mine{margin:0 0 14px;color:var(--sub)}.regs .mine b{color:var(--ink);font-weight:500}
+.regs .mb{display:none}
+@media(max-width:640px){.regs .tr{grid-template-columns:1.8em minmax(0,1fr) minmax(0,1.3fr);gap:8px 14px}.regs .tr .w{font-size:14px}.regs .tr .x{display:none}.regs .mb{display:inline}}
 </style>
 </head>
 <body>
@@ -485,10 +496,16 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
       <p>Show up at openings in a row and earn badges that stay in your wallet for good.</p>
       <ol class="how2"><li>Hold at least 1,000,000 $CLOSED.</li><li>Press Check in once during each opening.</li><li>Keep the streak going without missing an opening.</li></ol>
       <dl class="terms"><dt>Badges</dt><dd>3 in a row: Regular. 7: VIP. 30: Honorary Clerk. Missing one resets the streak; badges you earned stay.</dd><dt>Cost</dt><dd>Gas only. Nothing is burned.</dd><dt>Note</dt><dd>Badges can't be sold or sent. They're souvenirs, not rewards.</dd></dl>
-      <div class="row"><button class="oval" type="button" id="checkBtn">Check in</button></div><small>Only while the shop is open.</small>
+      <div class="row"><button class="oval" type="button" id="checkBtn">Check in</button></div><small>Only while the shop is open. <a href="#regulars">See the regulars</a></small>
     </div>
   </div>
   <p class="actmsg" id="actMsg" aria-live="polite"></p>
+</div></section>
+
+<section class="band regs" id="regulars" data-tab="play"><div class="wrap">
+  <div class="opener"><h2>The regulars</h2><p>Everyone who came in while the shop was open, counted from the chain. A visit is a trade or a check-in during an opening. Project wallets and buybacks are left out.</p></div>
+  <p class="mine" id="regMine" hidden></p>
+  <div class="table" id="regRows"><div class="empty">Counting the regulars…</div></div>
 </div></section>
 
 <section class="band" id="door" data-tab="play"><div class="wrap">
@@ -922,7 +939,7 @@ function onWallet(s){
   wallet.addr=s.address;wallet.embedded=s.embedded;
   try{s.address?localStorage.setItem("closed.login","1"):localStorage.removeItem("closed.login")}catch(e){}
   const b=$("loginBtn");b.textContent=s.address?short(s.address):"Log in";b.classList.toggle("on",!!s.address);
-  $("acctAddr").textContent=s.address||"";$("exportBtn").hidden=!s.embedded;
+  $("acctAddr").textContent=s.address||"";$("exportBtn").hidden=!s.embedded;try{if(regData)renderRegulars()}catch(e){}
   if(!s.address){$("acctPanel").hidden=true;b.setAttribute("aria-expanded","false");st.owed=0n;$("tillBal").hidden=true}
   if(s.address){loadBalances();loadDeeds()}
   renderDeeds();quote();
@@ -1412,11 +1429,69 @@ function burnChart(h){
   svgEl("burnChart",`${bands}${grid}<path d="${d}" fill="none" stroke="#f04736" stroke-width="2.5" stroke-linejoin="round"/><text x="${L}" y="${H-10}">${day(t0)}</text><text x="${W-R}" y="${H-10}" text-anchor="end">now</text>`);
 }
 
+/* ---------- the regulars: visits per wallet across openings ---------- */
+const TOPIC_CHECKIN="0xd82adc2ca9d71f6d9e7852034e79a0e47183b8b5d9d6f1eb8ea1f86fbd985047";
+const BADGE=["","Regular","VIP","Honorary Clerk"];
+let regData=null,regBusy=false;
+const txFrom={};try{Object.assign(txFrom,JSON.parse(localStorage.getItem("closed.txfrom")||"{}"))}catch(e){}
+// who sent each trade: the Swap event names the router, so read tx.from (cached, a transaction never changes)
+async function fromOf(hashes){
+  const need=[...new Set(hashes)].filter(h=>/^0x[0-9a-fA-F]{64}$/.test(h)&&!txFrom[h]).slice(0,600);
+  for(let i=0;i<need.length;i+=40){
+    const part=need.slice(i,i+40);
+    let res=null;
+    try{const j=await rpcPost(JSON.stringify(part.map((h,k)=>({jsonrpc:"2.0",id:k,method:"eth_getTransactionByHash",params:[h]}))));if(Array.isArray(j))res=j}catch(e){}
+    if(res){for(const r of res){const h=part[r.id];if(h&&r.result&&r.result.from)txFrom[h]=r.result.from.toLowerCase()}}
+    else for(const h of part){try{const t=await rpc("eth_getTransactionByHash",[h]);if(t&&t.from)txFrom[h]=t.from.toLowerCase()}catch(e){}}
+  }
+  try{const keys=Object.keys(txFrom);if(keys.length>5000)for(const k of keys.slice(0,keys.length-5000))delete txFrom[k];localStorage.setItem("closed.txfrom",JSON.stringify(txFrom))}catch(e){}
+}
+async function loadRegulars(){
+  if(!live||regBusy)return;regBusy=true;
+  try{
+    const FROM=CONFIG.fromBlock,head=parseInt(await rpc("eth_blockNumber",[]),16);
+    const [bellLogs,swaps,checks]=await Promise.all([
+      getLogsAll({address:CONFIG.hook,topics:[BELL_TOPIC]},FROM,head),
+      getLogsAll({address:POOL_MANAGER,topics:[TOPIC.swap,CONFIG.poolId]},FROM,head),
+      getLogsAll({address:CONFIG.shop,topics:[TOPIC_CHECKIN]},FROM,head)]);
+    const bn=l=>parseInt(l.blockNumber,16),LOCKER=CONFIG.locker.toLowerCase().slice(2);
+    const bells=bellLogs.map(l=>({n:Number(BigInt(l.topics[1])),open:Number(wordsOf(l.data)[0]),block:bn(l)})).sort((a,b)=>a.block-b.block);
+    const shopOf=b=>{let n=bells.length?bells[0].n:0;for(const x of bells){if(x.block<b)n=x.n;else break}return n};
+    const trades=swaps.filter(l=>!(l.topics[2]||"").toLowerCase().endsWith(LOCKER));
+    await fromOf(trades.map(l=>l.transactionHash));
+    const skip=new Set([CONFIG.locker,CONFIG.router,CONFIG.shop,CONFIG.hook,CONFIG.deeds,CONFIG.notes,"0x1e473dea61ac0c09cd50079791ff3db9b2ffa2fe","0x68a91186bdea663783bcc552659ffaac6fb4f20b",$("caKeeper").textContent,$("caCreator").textContent].map(a=>String(a||"").toLowerCase()));
+    const who={},get=a=>who[a]||(who[a]={addr:a,shops:new Set(),trades:0,checks:0,best:0,tier:0,first:1e12});
+    for(const l of trades){const a=txFrom[l.transactionHash];if(!a||skip.has(a))continue;const r=get(a),n=shopOf(bn(l));r.shops.add(n);r.trades++;r.first=Math.min(r.first,bn(l))}
+    for(const l of checks){const a=addrHex(l.topics[1]).toLowerCase();if(skip.has(a))continue;const w=wordsOf(l.data),r=get(a);r.shops.add(Number(w[0]));r.checks++;r.best=Math.max(r.best,Number(w[1]));r.tier=Math.max(r.tier,Number(w[2]));r.first=Math.min(r.first,bn(l))}
+    const opened=bells.filter(b=>b.open<=nowS()).length;
+    const list=Object.values(who).map(r=>({...r,visits:r.shops.size,last:Math.max(...r.shops)})).sort((a,b)=>b.visits-a.visits||b.checks-a.checks||b.trades-a.trades||a.first-b.first);
+    regData={list,opened,unknown:trades.filter(l=>!txFrom[l.transactionHash]).length};
+    renderRegulars();
+  }catch(e){if(!regData)$("regRows").innerHTML='<div class="empty">Can\'t reach the chain right now. Retrying in a minute.</div>'}
+  finally{regBusy=false}
+}
+function renderRegulars(){
+  const d=regData;if(!d)return;
+  const me=wallet.addr?wallet.addr.toLowerCase():"";
+  if(!d.list.length){$("regRows").innerHTML='<div class="empty">No regulars yet. Come in during the next opening and you\'re first on the board.</div>';$("regMine").hidden=true;return}
+  const mineIdx=me?d.list.findIndex(r=>r.addr===me):-1;
+  const mine=$("regMine");
+  if(me){mine.hidden=false;mine.innerHTML=mineIdx<0?"You're not on the board yet. Trade or check in during an opening to get on it.":`You're <b>#${mineIdx+1}</b> of ${d.list.length}, with ${d.list[mineIdx].visits} visit${d.list[mineIdx].visits===1?"":"s"}.`}else mine.hidden=true;
+  const shown=d.list.slice(0,25);if(mineIdx>=25)shown.push(d.list[mineIdx]);
+  const head='<div class="tr hd"><span>#</span><span>Wallet</span><span>Visits</span><span class="x">Check-ins</span></div>';
+  const rows=shown.map(r=>{
+    const i=d.list.indexOf(r)+1,isMe=r.addr===me;
+    const shops=[...r.shops].sort((a,b)=>a-b),seen=shops.length<=6?(shops.length===1?"Shop ":"Shops ")+shops.map(n=>"#"+n).join(", "):`Last seen at shop #${r.last}`;
+    const ci=r.checks?`${r.checks} check-in${r.checks===1?"":"s"}<small>${r.tier?BADGE[r.tier]+" badge · ":""}best streak ${r.best}</small>`:"—";
+    return `<div class="tr${isMe?" me":""}"><span class="n">${i}</span><span class="w"><a href="${CONFIG.explorer}/address/${escH(r.addr)}" target="_blank" rel="noopener">${escH(short(r.addr))}</a>${isMe?" · you":""}</span><span>${r.visits} of ${d.opened}<small>${seen}${r.trades?` · ${r.trades} trade${r.trades===1?"":"s"}`:""}<span class="mb">${r.checks?` · ${r.checks} check-in${r.checks===1?"":"s"}`:""}</span></small></span><span class="x">${ci}</span></div>`}).join("");
+  $("regRows").innerHTML=head+rows+(d.unknown?`<div class="empty">${d.unknown} trade${d.unknown===1?"":"s"} not counted yet: the chain didn't answer who sent ${d.unknown===1?"it":"them"}. Trying again shortly.</div>`:"");
+}
+
 if(live){
   const set=(id,v)=>{$(id).textContent=v||"—"};
   set("caToken",CONFIG.token);set("caHook",CONFIG.hook);set("caLocker",CONFIG.locker);set("caShop",CONFIG.shop);set("caDeeds",CONFIG.deeds);set("caNotes",CONFIG.notes);set("caRouter",CONFIG.router);
   if(CONFIG.token)$("uniLink").href=CONFIG.uniswap+"?chain=robinhood&outputCurrency="+CONFIG.token;
-  setInterval(refresh,15000);setInterval(loadDeeds,60000);loadDeeds();loadReceipts();setInterval(loadReceipts,60000);setInterval(()=>{if(isOpen()&&!busy)quote()},4000);loadDraws();setInterval(loadDraws,300000);const histTick=()=>{if(!$("history").hidden)loadHistory()};histTick();setInterval(histTick,120000);addEventListener("hashchange",()=>{if(!histData)setTimeout(histTick,50)});addEventListener("resize",()=>{clearTimeout(window.__rz);window.__rz=setTimeout(()=>{if(histData)burnChart(histData);feeCurve.drawn=false},200)});
+  setInterval(refresh,15000);setInterval(loadDeeds,60000);loadDeeds();loadReceipts();setInterval(loadReceipts,60000);setInterval(()=>{if(isOpen()&&!busy)quote()},4000);loadDraws();setInterval(loadDraws,300000);const histTick=()=>{if(!$("history").hidden)loadHistory()};histTick();setInterval(histTick,120000);addEventListener("hashchange",()=>{if(!histData)setTimeout(histTick,50)});const regTick=()=>{if(!$("regulars").hidden)loadRegulars()};regTick();setInterval(regTick,120000);addEventListener("hashchange",()=>{if(!regData)setTimeout(regTick,50)});addEventListener("resize",()=>{clearTimeout(window.__rz);window.__rz=setTimeout(()=>{if(histData)burnChart(histData);feeCurve.drawn=false},200)});
 }else{
   $("demo").hidden=false;
   $("demoFlip").addEventListener("click",()=>{st.demoOpen=!st.demoOpen;refresh();quote()});
