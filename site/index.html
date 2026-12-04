@@ -1005,7 +1005,11 @@ async function preflight(from,to,data,value,afterStep){
   const tx={from,to,data};if(value)tx.value=typeof value==="bigint"?"0x"+value.toString(16):value;
   for(let t=0;;t++){
     try{await rpc("eth_call",[tx,"latest"]);return}
-    catch(e){if(afterStep&&t<3){await sleep(1500);continue}
+    catch(e){
+      const msg=String((e&&e.message)||e);
+      const onChain=/revert|insufficient funds|execution|out of gas|invalid opcode/i.test(msg);
+      if(!onChain)return; // the check itself failed (network): don't block, let the wallet try
+      if(afterStep&&t<3){await sleep(1500);continue}
       throw new Error("this would fail on the chain right now, so nothing was sent")}
   }
 }
