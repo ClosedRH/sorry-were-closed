@@ -296,6 +296,37 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
 @media(max-width:600px){.cells{grid-template-columns:repeat(3,minmax(0,1fr))}.cell{min-height:118px}.doornote{max-width:60%}.art{min-height:380px}.rules,.acts{grid-template-columns:minmax(0,1fr)}.rule,.act{border-right:0!important;margin-right:0!important;padding-right:0}.act{border-top:1px solid var(--rule)}.tr{grid-template-columns:3.6em minmax(0,1fr)}.tr .t{grid-column:2}.addr{grid-template-columns:minmax(0,1fr)}.fee div{grid-template-columns:5.6em minmax(0,1fr) 3.6em}.hang{width:52%}}
 @media(prefers-reduced-motion:reduce){.flip,.glass,.glow,.art .shop.open{transition:none}}
 @media(max-width:600px){section .tk-burns .tr,section.rcpt .tr{grid-template-columns:minmax(0,1fr);gap:4px}section .tk-burns .tr>span,section.rcpt .tr>span{grid-column:1}}
+
+/* live shop floor: only while the shop is open */
+.floor.off{display:none}
+.floor{border-bottom:1px solid var(--rule)}
+.fl-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule);margin-bottom:34px}
+.fl-stats div{padding:18px 22px 20px 0}
+.fl-stats .k{display:block;font-size:clamp(26px,3vw,38px);line-height:1.05;font-variant-numeric:tabular-nums}
+.fl-stats p{margin:6px 0 0;color:var(--sub)}
+.fl-cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:34px}
+.fl-cols h3,.hist h3{margin:0 0 8px;font:500 19px "Instrument Sans",sans-serif}
+.chart{width:100%;height:auto;display:block;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font:400 12px "Instrument Sans",sans-serif}
+.chart text{fill:var(--sub)}
+.floor .tr{grid-template-columns:4.2em minmax(0,1fr) auto}
+.floor .tr a,.hist .tr a{color:var(--cobalt)}
+.floor .empty,.hist .empty{padding:14px 0;color:var(--sub);border-bottom:1px solid var(--rule)}
+.happy-sign{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 30px;padding:14px 22px;border:3px solid var(--red);border-radius:14px;background:var(--gold);color:var(--red);font:400 clamp(38px,6vw,68px)/1 "Caveat Brush",cursive}
+.happy-sign span{font:500 clamp(20px,2.6vw,28px)/1.2 "Instrument Sans",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+.happy-sign.flick{animation:flick 1.3s steps(1) 1}
+@keyframes flick{0%{opacity:0}12%{opacity:1}22%{opacity:.15}34%{opacity:1}46%{opacity:.35}58%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.happy-sign.flick{animation:none}}
+@media(max-width:780px){.fl-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fl-cols{grid-template-columns:minmax(0,1fr)}}
+/* every opening + burn chart */
+.hist .tr{grid-template-columns:5em minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}
+.hist .tr.hd{color:var(--sub);font-size:14px;padding:8px 0}
+.hist .tr small{display:block;color:var(--sub);font-size:14px}
+.hist .tr.now .n,.hist .tr.now .w{color:var(--cobalt)}
+.burnwrap{margin-bottom:40px}
+.burnk{display:flex;flex-wrap:wrap;gap:6px 28px;margin:0 0 12px;color:var(--sub)}
+.burnk b{color:var(--ink);font-weight:500;font-size:clamp(22px,2.4vw,30px);font-variant-numeric:tabular-nums;margin-right:6px}
+.hist .mb{display:none}
+@media(max-width:640px){.hist .tr{grid-template-columns:3.6em minmax(0,1fr) auto}.hist .tr .x{display:none}.hist .mb{display:inline}}
 </style>
 </head>
 <body>
@@ -350,6 +381,20 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
   </div>
 </section>
 
+<section class="band floor off" id="floor" data-tab="shop" aria-live="off"><div class="wrap">
+  <div class="opener"><h2>On the shop floor</h2><p>Live from the chain while the shop is open. A trade shows up here a few seconds after it lands; times are minutes after the bell.</p></div>
+  <div class="happy-sign" id="happySign" hidden>Happy hour <span id="happyLeft">0% fee</span></div>
+  <div class="fl-stats">
+    <div><span class="k" id="flFee">—</span><p>Pool fee right now</p></div>
+    <div><span class="k" id="flTrades">—</span><p>Trades this opening</p></div>
+    <div><span class="k" id="flVol">—</span><p>ETH traded this opening</p></div>
+    <div><span class="k" id="flBurn">—</span><p>$CLOSED burned this opening</p></div>
+  </div>
+  <div class="fl-cols">
+    <div><h3>The fee through this opening</h3><svg class="chart" id="feeCurve" viewBox="0 0 600 230" role="img" aria-label="Pool fee over this opening"></svg><p class="note" id="curveNote"></p></div>
+    <div><h3>Trades this opening</h3><div class="table" id="flRows"><div class="empty">Waiting for the first trade.</div></div></div>
+  </div>
+</div></section>
 <section class="band" id="register" data-tab="shop"><div class="wrap">
   <div class="opener"><h2>The register</h2><p>Buy and sell right here, straight from the pool. Same pool and price as Uniswap; the fee shown is the pool fee at this second.</p></div>
   <div class="reg">
@@ -591,6 +636,17 @@ next = timePulled + 43200 + (rand % 43200)</pre>
   <p class="scan-foot">Checked with 163 tests, 1,500 steps of random-action fuzzing and Slither, Trail of Bits' open-source analyzer. No outside audit firm has reviewed it yet. You don't have to take our word for any of this: read the source, verified as an exact match on <a href="https://repo.sourcify.dev/4663/0xF08C33803d7718B5a578F8AC4383aEd9E348e880" target="_blank" rel="noopener">Sourcify</a>, and the Receipts.</p>
 </div></section>
 
+<section class="band hist" id="history" data-tab="tokenomics"><div class="wrap">
+  <div class="opener"><h2>Every opening</h2><p>Each shop so far, read from the chain: when it opened, what traded, what was burned and when the happy hour hit.</p></div>
+  <div class="burnwrap">
+    <h3>$CLOSED burned over time</h3>
+    <p class="burnk"><span><b id="hsBurned">—</b>burned</span><span><b id="hsLeft">—</b>left of 1,000,000,000</span></p>
+    <svg class="chart" id="burnChart" viewBox="0 0 600 220" role="img" aria-label="Total $CLOSED burned over time"></svg>
+    <p class="note">Gold bands are the open hours. Every step is a burn: buybacks, sell fees, overtime, deeds, door notes and guesses.</p>
+  </div>
+  <h3>Shop by shop</h3>
+  <div class="table" id="histRows"><div class="empty">Loading the shop's history…</div></div>
+</div></section>
 <section class="band rcpt" id="receipts" data-tab="tokenomics"><div class="wrap">
   <div class="opener"><h2>Receipts</h2><p>Every buyback, burn, payout and trade, read straight from the chain. Click any line to check it on Blockscout.</p></div>
   <div class="rcpt-sum">
@@ -719,7 +775,7 @@ async function loadLive(){
   }
   try{
     const logs=await rpc("eth_getLogs",[{address:CONFIG.hook,topics:[BELL_TOPIC],fromBlock:"0x"+(CONFIG.fromBlock||0).toString(16),toBlock:"latest"}]);
-    st.history=logs.slice(-7).map(l=>({n:Number(BigInt(l.topics[1])),t:Number(BigInt("0x"+l.data.slice(2,66)))}));
+    st.history=logs.slice(-7).map(l=>({n:Number(BigInt(l.topics[1])),t:Number(BigInt("0x"+l.data.slice(2,66))),b:parseInt(l.blockNumber,16)}));
   }catch(e){st.history=[{n:st.session,t:st.nextOpen}]}
 }
 async function loadDeeds(){
@@ -814,7 +870,8 @@ function tick(){
   $("buyBtn").textContent=open?"Buy now":"Buy $CLOSED";
   $("doorNote").hidden=!(open&&st.note.text);
   if(!live)$("demoFlip").textContent=open?"Turn the lights off":"Turn the lights on";
-  if(open!==tick.wasOpen){tick.wasOpen=open;quote()}
+  if(open!==tick.wasOpen){tick.wasOpen=open;quote();floorToggle(open)}
+  if(open)floorTick(now,o,end,happyNow);
 }
 
 /* counter */
@@ -1160,9 +1217,10 @@ async function getLogsSafe(filter,maxSpan){
 }
 const blockTimes={};
 async function stamp(logs){
-  const need=[...new Set(logs.filter(l=>!l.blockTimestamp).map(l=>l.blockNumber))].filter(b=>!blockTimes[b]).slice(0,40);
+  const hasTs=l=>l.blockTimestamp&&parseInt(l.blockTimestamp,16)>0;
+  const need=[...new Set(logs.filter(l=>!hasTs(l)).map(l=>l.blockNumber))].filter(b=>!blockTimes[b]).slice(0,40);
   await Promise.all(need.map(async b=>{try{blockTimes[b]=parseInt((await rpc("eth_getBlockByNumber",[b,false])).timestamp,16)}catch(e){}}));
-  for(const l of logs)l.t=l.blockTimestamp?parseInt(l.blockTimestamp,16):(blockTimes[l.blockNumber]||0);
+  for(const l of logs)l.t=hasTs(l)?parseInt(l.blockTimestamp,16):(blockTimes[l.blockNumber]||0);
 }
 
 function describe(l){
@@ -1207,11 +1265,155 @@ async function loadReceipts(){
   }catch(e){$("rcTrades").innerHTML='<div class="empty">Can\'t reach the chain right now.</div>'}
 }
 
+/* ---------- live shop floor (only while the shop is open) ---------- */
+const HAPPY_FROM=600,HAPPY_TO=2940; // the happy hour starts in one of 13 three-minute slots from minute 10; the last slot starts at minute 46
+const TOPIC_TRANSFER="0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",ZERO32="0x"+"0".repeat(64);
+const fl={session:0,from:0,swaps:[],burned:0n,timer:null,busy:false,happySeen:0};
+const pct=f=>(f===0?"0":f<10?f.toFixed(1):String(Math.round(f)))+"%";
+const numShort=n=>n>=1e9?(n/1e9).toFixed(2)+"B":n>=1e6?(n/1e6).toFixed(n>=1e7?1:2)+"M":n>=1e4?Math.round(n/1e3)+"k":n>=1?Math.round(n).toLocaleString("en"):n>0?"<1":"0";
+const svgEl=(id,inner)=>{$(id).innerHTML=inner};
+function floorToggle(open){
+  $("floor").classList.toggle("off",!open);
+  clearInterval(fl.timer);fl.timer=null;
+  if(open&&live){floorPoll();fl.timer=setInterval(()=>{if(document.visibilityState==="visible")floorPoll()},6000)}
+}
+async function floorPoll(){
+  if(fl.busy)return;fl.busy=true;
+  try{
+    if(fl.session!==st.session){
+      const bell=st.history.find(h=>h.n===st.session);
+      if(!bell||!bell.b)return;
+      fl.session=st.session;fl.from=bell.b+1;fl.swaps=[];fl.burned=0n;
+    }
+    // fresh happy hour and closing time every poll, so the sign lights up within seconds
+    const H=CONFIG.hook,r=await rpcBatch([{to:H,data:SEL.happySession},{to:H,data:SEL.happyStart},{to:H,data:SEL.sessionEnd}]);
+    if(r[0]&&r[1]&&Number(num(r[0]))===st.session)st.happy=Number(num(r[1]));
+    if(r[2])st.end=Number(num(r[2]));
+    const head=parseInt(await rpc("eth_blockNumber",[]),16);
+    if(head<fl.from)return;
+    const range={fromBlock:"0x"+fl.from.toString(16),toBlock:"0x"+head.toString(16)};
+    const [sw,bn]=await Promise.all([
+      rpc("eth_getLogs",[{address:POOL_MANAGER,topics:[TOPIC.swap,CONFIG.poolId],...range}]),
+      rpc("eth_getLogs",[{address:CONFIG.token,topics:[TOPIC_TRANSFER,null,ZERO32],...range}])]);
+    fl.from=head+1;
+    for(const l of bn)fl.burned+=wordsOf(l.data)[0];
+    if(sw.length){await stamp(sw);fl.swaps=fl.swaps.concat(sw)}
+    renderFloorRows();
+  }catch(e){}finally{fl.busy=false}
+}
+function renderFloorRows(){
+  let vol=0n;const rows=[];
+  let trades=0;const LOCKER=CONFIG.locker.toLowerCase().slice(2);
+  for(const l of fl.swaps){const w=wordsOf(l.data),a0=signed(w[0]),a1=signed(w[1]);const buy=a0<0n,eth=buy?-a0:a0,tok=buy?a1:-a1,bb=(l.topics[2]||"").toLowerCase().endsWith(LOCKER);if(!bb){vol+=eth;trades++}rows.push({l,buy,bb,eth,tok:tok<0n?-tok:tok,fee:Number(w[5]||0n)/1e4})}
+  $("flTrades").textContent=String(trades);$("flVol").textContent=ethFmt(vol);$("flBurn").textContent=fl.burned?tokShort(fl.burned):"0";
+  const o=st.nextOpen;
+  $("flRows").innerHTML=rows.length?rows.slice().reverse().slice(0,30).map(x=>`<div class="tr"><span class="n">${x.l.t&&o?"+"+ms(x.l.t-o):""}</span><span class="rd">${txLink(x.l.transactionHash,x.bb?`<b>Buyback</b> ${tokShort(x.tok)} $CLOSED, burned`:`<b class="${x.buy?"buy":"sell"}">${x.buy?"Buy":"Sell"}</b> ${tokShort(x.tok)} $CLOSED`)}</span><span class="t">${ethFmt(x.eth)} ETH${x.bb?"":" · "+pct(x.fee)}</span></div>`).join(""):'<div class="empty">Waiting for the first trade.</div>';
+}
+function floorTick(now,o,end,happyNow){
+  const e=now-o,fee=happyNow?0:feeAt(e);
+  $("flFee").textContent=pct(fee);
+  const sign=$("happySign");
+  sign.hidden=!happyNow;
+  if(happyNow){$("happyLeft").textContent=`0% fee for ${ms(st.happy+HAPPY_LEN-now)}`;if(fl.happySeen!==st.happy){fl.happySeen=st.happy;sign.classList.remove("flick");void sign.offsetWidth;sign.classList.add("flick")}}
+  if(Math.floor(now)%2===0||!feeCurve.drawn)feeCurve(now,o,end);
+}
+function feeCurve(now,o,end){
+  feeCurve.drawn=true;
+  const W=Math.max(300,Math.round($("feeCurve").clientWidth||600)),H=W<480?200:230,L=38,R=12,T=14,B=34,PW=W-L-R,PH=H-T-B,D=Math.max(end-o,SESSION),ZOOM=W<480?0.25:0.2;$("feeCurve").setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const x=t=>t<=FEE_DECAY?L+(t/FEE_DECAY)*ZOOM*PW:L+ZOOM*PW+((t-FEE_DECAY)/(D-FEE_DECAY))*(1-ZOOM)*PW;
+  const y=f=>T+(1-f/80)*PH;
+  const hs=st.happy?st.happy-o:0,e=Math.min(Math.max(now-o,0),D);
+  let d=`M${x(0)},${y(feeAt(0))}`;
+  for(let t=3;t<=FEE_DECAY;t+=3)d+=` L${x(t).toFixed(1)},${y(feeAt(t)).toFixed(1)}`;
+  if(hs>0){d+=` L${x(hs)},${y(1)} L${x(hs)},${y(0)} L${x(hs+HAPPY_LEN)},${y(0)} L${x(hs+HAPPY_LEN)},${y(1)}`}
+  d+=` L${x(D)},${y(1)}`;
+  const grid=[0,20,40,60,80].map(f=>`<line x1="${L}" x2="${W-R}" y1="${y(f)}" y2="${y(f)}" stroke="#231f20" stroke-opacity=".12"/><text x="${L-6}" y="${y(f)+4}" text-anchor="end">${f}%</text>`).join("");
+  const ticks=(W<480?[[0,"bell"],[FEE_DECAY,"2 min"],[1800,"30"],[D,Math.round(D/60)+" min"]]:[[0,"bell"],[FEE_DECAY,"2 min"],[HAPPY_FROM,"10"],[1800,"30"],[HAPPY_TO+HAPPY_LEN,"49"],[D,Math.round(D/60)+" min"]]).map(([t,s])=>`<text x="${x(t)}" y="${H-12}" text-anchor="${t===0?"start":t===D?"end":"middle"}">${s}</text>`).join("");
+  const band=hs>0?`<rect x="${x(hs)}" y="${T}" width="${Math.max(2,x(hs+HAPPY_LEN)-x(hs))}" height="${PH}" fill="#feee71"/>`
+    :e<HAPPY_TO+HAPPY_LEN?`<rect x="${x(HAPPY_FROM)}" y="${T}" width="${x(HAPPY_TO+HAPPY_LEN)-x(HAPPY_FROM)}" height="${PH}" fill="#feee71" fill-opacity=".45"/><text x="${(x(HAPPY_FROM)+x(HAPPY_TO+HAPPY_LEN))/2}" y="${T+18}" text-anchor="middle">happy hour lands somewhere in here</text>`:"";
+  const fNow=st.happy&&now>=st.happy&&now<st.happy+HAPPY_LEN?0:feeAt(e);
+  svgEl("feeCurve",`<rect x="${L}" y="${T}" width="${ZOOM*PW}" height="${PH}" fill="#ffc6a6" fill-opacity=".5"/>${band}${grid}<path d="${d}" fill="none" stroke="#245dc5" stroke-width="2.5" stroke-linejoin="round"/><line x1="${x(e)}" x2="${x(e)}" y1="${T}" y2="${T+PH}" stroke="#f04736" stroke-width="1.5"/><circle cx="${x(e)}" cy="${y(fNow)}" r="5" fill="#f04736"/>${ticks}`);
+  $("curveNote").textContent=hs>0?`The first two minutes are drawn wider. This opening's happy hour started ${ms(hs)} after the bell.`
+    :`The first two minutes are drawn wider. Big buys pay extra for the first 5 minutes.${e<HAPPY_TO+HAPPY_LEN?" The happy hour hasn't hit yet.":" No happy hour was drawn this time."}`;
+}
+
+/* ---------- every opening + burns over time ---------- */
+let histData=null;
+const TOPIC_HAPPY="0xc33bd2ed044fa2ac55d61ee274c345272861fbf3452ba9e7eae9978274712db4";
+// every log in [from, head], paging backwards; the public RPC takes the whole range, the /rpc fallback ~90k blocks at a time
+async function getLogsAll(filter,from,head){
+  let to=head,span=head-from+1,out=[];
+  while(to>=from){
+    const lo=Math.max(from,to-span+1);
+    try{const r=await rpc("eth_getLogs",[{...filter,fromBlock:"0x"+lo.toString(16),toBlock:"0x"+to.toString(16)}]);out=r.concat(out);to=lo-1}
+    catch(e){if(span<=2000)throw e;span=Math.max(2000,Math.floor(span/4))}
+  }
+  return out;
+}
+const blockTs=async b=>{if(!blockTimes[b]){const x=await rpc("eth_getBlockByNumber",["0x"+b.toString(16),false]);blockTimes[b]=parseInt(x.timestamp,16)}return blockTimes[b]};
+async function loadHistory(){
+  if(!live)return;
+  try{
+    const FROM=CONFIG.fromBlock,head=parseInt(await rpc("eth_blockNumber",[]),16);
+    const [hookLogs,swaps,burns]=await Promise.all([
+      getLogsAll({address:CONFIG.hook,topics:[[BELL_TOPIC,TOPIC_HAPPY,TOPIC.overtime]]},FROM,head),
+      getLogsAll({address:POOL_MANAGER,topics:[TOPIC.swap,CONFIG.poolId]},FROM,head),
+      getLogsAll({address:CONFIG.token,topics:[TOPIC_TRANSFER,null,ZERO32]},FROM,head)]);
+    const bn=l=>parseInt(l.blockNumber,16),LOCKER=CONFIG.locker.toLowerCase().slice(2);
+    const bells=hookLogs.filter(l=>l.topics[0]===BELL_TOPIC).map(l=>({n:Number(BigInt(l.topics[1])),open:Number(wordsOf(l.data)[0]),block:bn(l)})).sort((a,b)=>a.n-b.n);
+    const happy={},ot={};
+    for(const l of hookLogs){const n=Number(BigInt(l.topics[1])),w=wordsOf(l.data);if(l.topics[0]===TOPIC_HAPPY)happy[n]=Number(w[0]);if(l.topics[0]===TOPIC.overtime)ot[n]=Math.max(ot[n]||0,Number(w[0]))}
+    // block -> time: exact at the deploy, every bell and the head; linear in between (blocks come at a steady pace)
+    const anchors=[];for(const b of [...new Set([FROM,...bells.map(x=>x.block),head])].sort((a,b)=>a-b))anchors.push([b,await blockTs(b)]);
+    const timeOf=b=>{for(let i=1;i<anchors.length;i++){const [b0,t0]=anchors[i-1],[b1,t1]=anchors[i];if(b<=b1)return Math.round(t0+(b-b0)*(t1-t0)/Math.max(1,b1-b0))}return anchors[anchors.length-1][1]};
+    const now=anchors[anchors.length-1][1];
+    // a shop's trades and burns are the logs between its bell and the next bell (closing fees are collected before the next bell)
+    const sessions=bells.map((b,i)=>{
+      const lo=i===0?FROM-1:b.block,hi=i+1<bells.length?bells[i+1].block:head,inR=l=>{const x=bn(l);return x>lo&&x<=hi};
+      let buys=0,sells=0,buybacks=0,vol=0n,burned=0n;
+      for(const l of swaps){if(!inR(l))continue;if((l.topics[2]||"").toLowerCase().endsWith(LOCKER)){buybacks++;continue}const a0=signed(wordsOf(l.data)[0]);a0<0n?buys++:sells++;vol+=a0<0n?-a0:a0}
+      for(const l of burns)if(inR(l))burned+=wordsOf(l.data)[0];
+      const end=b.open+SESSION+(ot[b.n]||0)*300;
+      return {n:b.n,open:b.open,end,trades:buys+sells,buys,sells,buybacks,volumeEth:Number(vol)/1e18,burned:Number(burned/E18),happyStart:happy[b.n]||0,overtimeSteps:ot[b.n]||0};
+    }).reverse();
+    let supply=SUPPLY0;const points=[{t:anchors[0][1],supply:Number(supply/E18)}];
+    for(const l of [...burns].sort((a,b)=>bn(a)-bn(b)||parseInt(a.logIndex,16)-parseInt(b.logIndex,16))){supply-=wordsOf(l.data)[0];points.push({t:timeOf(bn(l)),supply:Number(supply/E18)})}
+    points.push({t:now,supply:Number(supply/E18)});
+    histData={sessions,supply:{start:Number(SUPPLY0/E18),now:Number(supply/E18),burned:Number((SUPPLY0-supply)/E18),points}};
+    renderHistory();
+  }catch(e){if(!histData)$("histRows").innerHTML='<div class="empty">Can\'t reach the chain right now. Retrying in a minute.</div>'}
+}
+function renderHistory(){
+  const h=histData;if(!h||!h.sessions)return;
+  $("hsBurned").textContent=numShort(h.supply.burned);$("hsLeft").textContent=numShort(h.supply.now);
+  const now=nowS();
+  const head='<div class="tr hd"><span>Shop</span><span>Opened</span><span>Traded</span><span class="x">Burned</span></div>';
+  $("histRows").innerHTML=head+h.sessions.map(s=>{
+    const isOpen=now>=s.open&&now<s.end,up=now<s.open;
+    const when=up?`Opens ${fmtLocal(s.open)}<small>${fmtUTC(s.open)} · in ${hms(s.open-now)}</small>`
+      :`${new Date(s.open*1000).toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}${isOpen?" · open now":""}<small>${s.happyStart?`Happy hour ${ms(s.happyStart-s.open)} after the bell`:isOpen?"Happy hour not yet":"No happy hour drawn"}${s.overtimeSteps?` · +${s.overtimeSteps*5} min overtime`:""}</small>`;
+    const traded=up?"—":`${s.trades} trade${s.trades===1?"":"s"}<small>${s.volumeEth<0.0001&&s.volumeEth>0?"<0.0001":s.volumeEth.toFixed(s.volumeEth<1?4:3)} ETH · ${s.buys} buy${s.buys===1?"":"s"}, ${s.sells} sell${s.sells===1?"":"s"}${s.buybacks?` · ${s.buybacks} buyback${s.buybacks===1?"":"s"}`:""}<span class="mb"> · ${numShort(s.burned)} burned</span></small>`;
+    return `<div class="tr${isOpen||up?" now":""}"><span class="n">#${s.n}</span><span class="w">${when}</span><span>${traded}</span><span class="x">${up?"—":numShort(s.burned)+" $CLOSED"}</span></div>`}).join("");
+  burnChart(h);
+}
+function burnChart(h){
+  const W=Math.max(300,Math.round($("burnChart").clientWidth||600)),H=W<480?190:220,L=50,R=12,T=14,B=30,PW=W-L-R,PH=H-T-B,pts=h.supply.points;$("burnChart").setAttribute("viewBox",`0 0 ${W} ${H}`);
+  if(!pts||pts.length<2)return;
+  const t0=pts[0].t,t1=Math.max(pts[pts.length-1].t,t0+1),max=Math.max(1,h.supply.burned)*1.1;
+  const x=t=>L+((t-t0)/(t1-t0))*PW,y=v=>T+(1-v/max)*PH,burned=p=>h.supply.start-p.supply;
+  let d=`M${x(pts[0].t)},${y(0)}`,prev=0;
+  for(const p of pts.slice(1)){d+=` L${x(p.t).toFixed(1)},${y(prev).toFixed(1)} L${x(p.t).toFixed(1)},${y(burned(p)).toFixed(1)}`;prev=burned(p)}
+  const bands=h.sessions.filter(s=>s.open<t1).map(s=>`<rect x="${x(s.open)}" y="${T}" width="${Math.max(3,x(Math.min(s.end,t1))-x(s.open))}" height="${PH}" fill="#feee71"/>`).join("");
+  const grid=[0,0.5,1].map(f=>`<line x1="${L}" x2="${W-R}" y1="${y(max/1.1*f)}" y2="${y(max/1.1*f)}" stroke="#231f20" stroke-opacity=".12"/><text x="${L-6}" y="${y(max/1.1*f)+4}" text-anchor="end">${numShort(max/1.1*f)}</text>`).join("");
+  const day=t=>new Date(t*1000).toLocaleDateString([], {month:"short",day:"numeric"});
+  svgEl("burnChart",`${bands}${grid}<path d="${d}" fill="none" stroke="#f04736" stroke-width="2.5" stroke-linejoin="round"/><text x="${L}" y="${H-10}">${day(t0)}</text><text x="${W-R}" y="${H-10}" text-anchor="end">now</text>`);
+}
+
 if(live){
   const set=(id,v)=>{$(id).textContent=v||"—"};
   set("caToken",CONFIG.token);set("caHook",CONFIG.hook);set("caLocker",CONFIG.locker);set("caShop",CONFIG.shop);set("caDeeds",CONFIG.deeds);set("caNotes",CONFIG.notes);set("caRouter",CONFIG.router);
   if(CONFIG.token)$("uniLink").href=CONFIG.uniswap+"?chain=robinhood&outputCurrency="+CONFIG.token;
-  setInterval(refresh,15000);setInterval(loadDeeds,60000);loadDeeds();loadReceipts();setInterval(loadReceipts,60000);setInterval(()=>{if(isOpen()&&!busy)quote()},4000);loadDraws();setInterval(loadDraws,300000);
+  setInterval(refresh,15000);setInterval(loadDeeds,60000);loadDeeds();loadReceipts();setInterval(loadReceipts,60000);setInterval(()=>{if(isOpen()&&!busy)quote()},4000);loadDraws();setInterval(loadDraws,300000);const histTick=()=>{if(!$("history").hidden)loadHistory()};histTick();setInterval(histTick,120000);addEventListener("hashchange",()=>{if(!histData)setTimeout(histTick,50)});addEventListener("resize",()=>{clearTimeout(window.__rz);window.__rz=setTimeout(()=>{if(histData)burnChart(histData);feeCurve.drawn=false},200)});
 }else{
   $("demo").hidden=false;
   $("demoFlip").addEventListener("click",()=>{st.demoOpen=!st.demoOpen;refresh();quote()});
