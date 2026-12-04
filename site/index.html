@@ -977,9 +977,12 @@ async function loadBalances(){
     $("fundNote").hidden=wallet.eth>0n;
   }catch(e){}
 }
+function loginHint(msg){let h=$("loginHint");if(!h){h=document.createElement("div");h.id="loginHint";h.setAttribute("role","status");h.style.cssText="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483646;max-width:min(92vw,460px);background:#1d2b5c;color:#fff;padding:12px 14px;border-radius:10px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);cursor:pointer";h.addEventListener("click",()=>h.remove());document.body.appendChild(h)}h.textContent=msg;clearTimeout(loginHint.t);loginHint.t=setTimeout(()=>h&&h.remove(),15000)}
+const BRAVE_TIP="Login didn't open? On Brave, tap the lion icon in the address bar, turn Shields off for this site, then reload and log in again.";
 $("loginBtn").addEventListener("click",async()=>{
   if(wallet.addr){const p=$("acctPanel");p.hidden=!p.hidden;$("loginBtn").setAttribute("aria-expanded",String(!p.hidden));if(!p.hidden)loadBalances();return}
-  try{await ensureLogin()}catch(e){$("tradeMsg").textContent="Log in "+(e.message||e)+"."}
+  const watch=setTimeout(()=>{if(!wallet.addr&&!document.querySelector('#privy-modal-content,[id*="privy-dialog"],[role="dialog"]'))loginHint(navigator.brave?BRAVE_TIP:"Login didn't open. If you're inside the X or Telegram app, open this page in Safari or Chrome. Ad blockers can also stop it.")},5000);
+  try{await ensureLogin()}catch(e){$("tradeMsg").textContent="Log in "+(e.message||e)+".";loginHint(navigator.brave?BRAVE_TIP:"Log in "+(e.message||e)+".")}finally{clearTimeout(watch)}
 });
 $("logoutBtn").addEventListener("click",()=>window.closedWallet&&window.closedWallet.logout());
 $("exportBtn").addEventListener("click",()=>window.closedWallet&&window.closedWallet.exportKey());
