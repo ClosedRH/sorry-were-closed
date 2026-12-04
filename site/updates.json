@@ -1,6 +1,15 @@
 [
  {
   "date": "2026-12-04",
+  "title": "Listed on DexScreener with full info",
+  "text": "Our DexScreener page now shows the logo, banner, website, GitHub, X and Telegram, so the chart is easy to find and check.",
+  "link": {
+   "href": "https://dexscreener.com/robinhood/0x2b80a373a30fbb085778fa898a50a4054f70728279d2f67e1e705ba0ea44aaec",
+   "label": "DexScreener"
+  }
+ },
+ {
+  "date": "2026-12-04",
   "title": "Closing receipts",
   "text": "When the shop closes, the bell bot now posts a receipt to Telegram and X: trades, wallets, volume, $CLOSED burned and the happy hour, all read from the chain. Shop #1's receipt is out."
  },
