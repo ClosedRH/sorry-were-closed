@@ -1435,14 +1435,17 @@ const BADGE=["","Regular","VIP","Honorary Clerk"];
 let regData=null,regBusy=false;
 const txFrom={};try{Object.assign(txFrom,JSON.parse(localStorage.getItem("closed.txfrom")||"{}"))}catch(e){}
 // who sent each trade: the Swap event names the router, so read tx.from (cached, a transaction never changes)
+// a smart-wallet bundle (ERC-4337 EntryPoint) is sent by a bundler, not the trader: marked "-" and left out
+const ENTRYPOINTS=new Set(["0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789","0x0000000071727de22e5e9d8baf0edac6f37da032","0x4337084d9e255ff0702461cf8895ce9e3b5ff108"]);
+const senderOf=t=>t&&t.from?(ENTRYPOINTS.has(String(t.to||"").toLowerCase())?"-":t.from.toLowerCase()):null;
 async function fromOf(hashes){
   const need=[...new Set(hashes)].filter(h=>/^0x[0-9a-fA-F]{64}$/.test(h)&&!txFrom[h]).slice(0,600);
-  for(let i=0;i<need.length;i+=40){
-    const part=need.slice(i,i+40);
+  for(let i=0;i<need.length;i+=20){
+    const part=need.slice(i,i+20);
     let res=null;
     try{const j=await rpcPost(JSON.stringify(part.map((h,k)=>({jsonrpc:"2.0",id:k,method:"eth_getTransactionByHash",params:[h]}))));if(Array.isArray(j))res=j}catch(e){}
-    if(res){for(const r of res){const h=part[r.id];if(h&&r.result&&r.result.from)txFrom[h]=r.result.from.toLowerCase()}}
-    else for(const h of part){try{const t=await rpc("eth_getTransactionByHash",[h]);if(t&&t.from)txFrom[h]=t.from.toLowerCase()}catch(e){}}
+    if(res){for(const r of res){const h=part[r.id];const f=senderOf(r.result);if(h&&f)txFrom[h]=f}}
+    else for(const h of part){try{const f=senderOf(await rpc("eth_getTransactionByHash",[h]));if(f)txFrom[h]=f}catch(e){}}
   }
   try{const keys=Object.keys(txFrom);if(keys.length>5000)for(const k of keys.slice(0,keys.length-5000))delete txFrom[k];localStorage.setItem("closed.txfrom",JSON.stringify(txFrom))}catch(e){}
 }
@@ -1461,11 +1464,11 @@ async function loadRegulars(){
     await fromOf(trades.map(l=>l.transactionHash));
     const skip=new Set([CONFIG.locker,CONFIG.router,CONFIG.shop,CONFIG.hook,CONFIG.deeds,CONFIG.notes,"0x1e473dea61ac0c09cd50079791ff3db9b2ffa2fe","0x68a91186bdea663783bcc552659ffaac6fb4f20b",$("caKeeper").textContent,$("caCreator").textContent].map(a=>String(a||"").toLowerCase()));
     const who={},get=a=>who[a]||(who[a]={addr:a,shops:new Set(),trades:0,checks:0,best:0,tier:0,first:1e12});
-    for(const l of trades){const a=txFrom[l.transactionHash];if(!a||skip.has(a))continue;const r=get(a),n=shopOf(bn(l));r.shops.add(n);r.trades++;r.first=Math.min(r.first,bn(l))}
+    for(const l of trades){const a=txFrom[l.transactionHash];if(!a||a==="-"||skip.has(a))continue;const r=get(a),n=shopOf(bn(l));r.shops.add(n);r.trades++;r.first=Math.min(r.first,bn(l))}
     for(const l of checks){const a=addrHex(l.topics[1]).toLowerCase();if(skip.has(a))continue;const w=wordsOf(l.data),r=get(a);r.shops.add(Number(w[0]));r.checks++;r.best=Math.max(r.best,Number(w[1]));r.tier=Math.max(r.tier,Number(w[2]));r.first=Math.min(r.first,bn(l))}
     const opened=bells.filter(b=>b.open<=nowS()).length;
     const list=Object.values(who).map(r=>({...r,visits:r.shops.size,last:Math.max(...r.shops)})).sort((a,b)=>b.visits-a.visits||b.checks-a.checks||b.trades-a.trades||a.first-b.first);
-    regData={list,opened,unknown:trades.filter(l=>!txFrom[l.transactionHash]).length};
+    regData={list,opened,unknown:trades.filter(l=>!txFrom[l.transactionHash]).length,bundled:trades.filter(l=>txFrom[l.transactionHash]==="-").length};
     renderRegulars();
   }catch(e){if(!regData)$("regRows").innerHTML='<div class="empty">Can\'t reach the chain right now. Retrying in a minute.</div>'}
   finally{regBusy=false}
@@ -1483,8 +1486,8 @@ function renderRegulars(){
     const i=d.list.indexOf(r)+1,isMe=r.addr===me;
     const shops=[...r.shops].sort((a,b)=>a-b),seen=shops.length<=6?(shops.length===1?"Shop ":"Shops ")+shops.map(n=>"#"+n).join(", "):`Last seen at shop #${r.last}`;
     const ci=r.checks?`${r.checks} check-in${r.checks===1?"":"s"}<small>${r.tier?BADGE[r.tier]+" badge · ":""}best streak ${r.best}</small>`:"—";
-    return `<div class="tr${isMe?" me":""}"><span class="n">${i}</span><span class="w"><a href="${CONFIG.explorer}/address/${escH(r.addr)}" target="_blank" rel="noopener">${escH(short(r.addr))}</a>${isMe?" · you":""}</span><span>${r.visits} of ${d.opened}<small>${seen}${r.trades?` · ${r.trades} trade${r.trades===1?"":"s"}`:""}<span class="mb">${r.checks?` · ${r.checks} check-in${r.checks===1?"":"s"}`:""}</span></small></span><span class="x">${ci}</span></div>`}).join("");
-  $("regRows").innerHTML=head+rows+(d.unknown?`<div class="empty">${d.unknown} trade${d.unknown===1?"":"s"} not counted yet: the chain didn't answer who sent ${d.unknown===1?"it":"them"}. Trying again shortly.</div>`:"");
+    return `<div class="tr${isMe?" me":""}"><span class="n">${i}</span><span class="w"><a href="${CONFIG.explorer}/address/${escH(r.addr)}" target="_blank" rel="noopener">${escH(short(r.addr))}</a>${isMe?" · you":""}</span><span>${r.visits} of ${d.opened}<small>${seen}${r.trades?` · ${r.trades} trade${r.trades===1?"":"s"}`:""}<span class="mb">${r.checks?` · ${r.checks} check-in${r.checks===1?"":"s"}${r.tier?" · "+BADGE[r.tier]:""}`:""}</span></small></span><span class="x">${ci}</span></div>`}).join("");
+  $("regRows").innerHTML=head+rows+(d.unknown?`<div class="empty">${d.unknown} trade${d.unknown===1?"":"s"} not counted yet: the chain didn't answer who sent ${d.unknown===1?"it":"them"}. Trying again shortly.</div>`:"")+(d.bundled?`<div class="empty">${d.bundled} trade${d.bundled===1?"":"s"} came through smart-wallet bundles, which hide the trader, so ${d.bundled===1?"it isn't":"they aren't"} counted.</div>`:"");
 }
 
 if(live){

@@ -1,6 +1,15 @@
 [
  {
   "date": "2026-12-04",
+  "title": "The regulars",
+  "text": "A new board on the Play page ranks every wallet by how many openings it came to, counting trades and check-ins, with badges and best streaks. Read straight from the chain; team wallets and buybacks are left out.",
+  "link": {
+   "href": "https://sorrywereclosed.xyz/#regulars",
+   "label": "The regulars"
+  }
+ },
+ {
+  "date": "2026-12-04",
   "title": "Live shop floor",
   "text": "While the shop is open, the Shop page shows the fee falling after the bell, a happy-hour sign that lights up when it starts, and every trade as it lands. The shop's own buybacks are marked."
  },
