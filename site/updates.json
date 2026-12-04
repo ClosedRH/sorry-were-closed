@@ -1,6 +1,25 @@
 [
  {
   "date": "2026-12-04",
+  "title": "Live shop floor",
+  "text": "While the shop is open, the Shop page shows the fee falling after the bell, a happy-hour sign that lights up when it starts, and every trade as it lands. The shop's own buybacks are marked."
+ },
+ {
+  "date": "2026-12-04",
+  "title": "Every opening and a burn chart",
+  "text": "Tokenomics now lists every shop so far (trades, volume, burns and when the happy hour hit) and charts all $CLOSED burned over time, read from the chain in your browser.",
+  "link": {
+   "href": "https://sorrywereclosed.xyz/#history",
+   "label": "Every opening"
+  }
+ },
+ {
+  "date": "2026-12-04",
+  "title": "Receipt cards",
+  "text": "The closing receipt now comes as a till slip image on Telegram, with the same numbers as the text."
+ },
+ {
+  "date": "2026-12-04",
   "title": "Release v1.1.0 on GitHub",
   "text": "First tagged release of the bot and site: closing receipts, the opening-time calendar, register balances and slippage. The contracts are unchanged since launch.",
   "link": {

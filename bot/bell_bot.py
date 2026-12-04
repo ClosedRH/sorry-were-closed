@@ -177,7 +177,23 @@ class XPoster:
                          headers={"Authorization": "Bearer " + self._access()})
         return r.status_code, (r.json().get("data") or {}).get("username")
 
-    def post(self, text, st):
+    def _upload(self, png, st, day):
+        """Upload one PNG; returns the media id, or None (then the post goes out as text only)."""
+        if st.get("x_media_off") == day:
+            return None
+        try:
+            r = requests.post("https://api.x.com/2/media/upload", timeout=40,
+                              files={"media": ("receipt.png", png, "image/png")}, data={"media_category": "tweet_image"},
+                              headers={"Authorization": "Bearer " + self._access()})
+            if r.status_code in (200, 201):
+                return (r.json().get("data") or {}).get("id")
+            log.warning("x: media upload HTTP %s %s", r.status_code, r.text[:200])
+        except Exception as e:  # noqa: BLE001
+            log.warning("x: media upload failed: %s", type(e).__name__)
+        st["x_media_off"] = day  # don't keep trying (and paying) today; text posts still go out
+        return None
+
+    def post(self, text, st, image=None):
         if not self.ok:
             return False
         day = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
@@ -185,9 +201,14 @@ class XPoster:
         if cnt.get(day, 0) >= X_DAILY_CAP:
             log.warning("x: daily cap reached, skipped")
             return False
+        body = {"text": text[:280]}
+        if image:
+            mid = self._upload(image, st, day)
+            if mid:
+                body["media"] = {"media_ids": [str(mid)]}
         for attempt in range(2):
             try:
-                r = requests.post("https://api.x.com/2/tweets", timeout=20, json={"text": text[:280]},
+                r = requests.post("https://api.x.com/2/tweets", timeout=20, json=body,
                                   headers={"Authorization": "Bearer " + self._access(force=attempt == 1)})
             except Exception as e:  # noqa: BLE001
                 log.warning("x: post failed: %s", type(e).__name__)
@@ -316,13 +337,23 @@ def x_happy(n, left):
 XP = None
 
 
-def announce(text, x_text=None, st=None):
-    log.info("ANNOUNCE %s", text.replace("\n", " | "))
+def announce(text, x_text=None, st=None, image=None):
+    log.info("ANNOUNCE %s%s", text.replace("\n", " | "), " [+image]" if image else "")
     if x_text and XP is not None and st is not None:
-        XP.post(x_text, st)
+        XP.post(x_text, st, image=image)
     tok, chat = ENV.get("TG_TOKEN"), ENV.get("TG_CHAT")
     if text.startswith("⚠️"):  # operations warnings go to the owner, never to the public channel
         chat = ENV.get("TG_ADMIN_CHAT")
+    if tok and chat and image and not text.startswith("⚠️"):
+        try:
+            r = requests.post(f"https://api.telegram.org/bot{tok}/sendPhoto", timeout=30,
+                              data={"chat_id": chat, "caption": text[:1024]},
+                              files={"photo": ("receipt.png", image, "image/png")})
+            if r.ok:
+                return
+            log.warning("telegram photo HTTP %s; sending text", r.status_code)
+        except Exception as e:  # noqa: BLE001
+            log.warning("telegram photo failed: %s; sending text", type(e).__name__)
     if tok and chat:
         try:
             requests.post(f"https://api.telegram.org/bot{tok}/sendMessage",
@@ -434,6 +465,119 @@ def receipt_texts(n, r, happy, next_line="The next opening is being drawn now.")
         f"🧾 Counting the till at Shop #{n}:\n\n{r['vol'] / 1e18:.4f} ETH traded, {r['trades']} trade{'s' if r['trades'] != 1 else ''}\n🔥 {_tok(r['burned'])} $CLOSED burned\n\n{next_line} 🔔",
     ])
     return tg, x
+
+
+# ---- receipt card (PNG) ----
+# A till receipt on the shop's cobalt plate. Pillow is optional: without it the bot posts text only.
+FONT_DIR = "/usr/share/fonts/truetype/dejavu"
+COBALT, PAPER, INK, RED, SUB = (36, 93, 197), (243, 244, 238), (35, 31, 32), (240, 71, 54), (91, 86, 87)
+
+
+def _font(name, size):
+    from PIL import ImageFont
+    return ImageFont.truetype(os.path.join(FONT_DIR, name), size)
+
+
+def _short(n):
+    return f"{n / 1e9:.2f}B" if n >= 1e9 else f"{n / 1e6:.2f}M" if n >= 1e6 else f"{n / 1e3:.1f}k" if n >= 1e4 else f"{n:,.0f}"
+
+
+def _wrap(draw, text, font, width):
+    out, line = [], ""
+    for w in text.split():
+        t = (line + " " + w).strip()
+        if draw.textlength(t, font=font) <= width:
+            line = t
+        else:
+            out.append(line)
+            line = w
+    if line:
+        out.append(line)
+    return out
+
+
+def receipt_card(n, r, open_ts, happy, next_line):
+    """PNG bytes of the closing receipt, or None when Pillow is missing or drawing fails."""
+    try:
+        from PIL import Image, ImageDraw
+        import io
+        W, H = 1200, 675
+        img = Image.new("RGB", (W, H), COBALT)
+        d = ImageDraw.Draw(img)
+        # left: headline on the cobalt plate
+        serif_b, serif = _font("DejaVuSerif-Bold.ttf", 92), _font("DejaVuSerif.ttf", 38)
+        sans, sans_s = _font("DejaVuSans.ttf", 30), _font("DejaVuSans.ttf", 26)
+        x0 = 70
+        size = 92
+        while size > 56 and d.textlength(f"Shop #{n}", font=_font("DejaVuSerif-Bold.ttf", size)) > 540:
+            size -= 4
+        serif_b = _font("DejaVuSerif-Bold.ttf", size)
+        d.text((x0, 92 + (92 - size)), f"Shop #{n}", font=serif_b, fill=PAPER)
+        d.text((x0, 206), "is closed.", font=serif, fill=PAPER)
+        y = 300
+        for line in _wrap(d, next_line, sans, 470):
+            d.text((x0, y), line, font=sans, fill=PAPER)
+            y += 42
+        stamp_y = max(y + 28, 400)
+        d.text((x0, H - 90), "sorrywereclosed.xyz", font=sans_s, fill=(254, 238, 113))
+        d.text((x0, H - 56), "One random hour a day on Robinhood Chain", font=_font("DejaVuSans.ttf", 20), fill=(200, 214, 240))
+        # right: the receipt strip with a torn bottom edge
+        rx0, rx1, ry0, ry1 = 640, 1130, 40, 610
+        d.rectangle([rx0, ry0, rx1, ry1], fill=PAPER)
+        tooth = 14
+        pts = [(rx0, ry1)]
+        x = rx0
+        while x < rx1:
+            pts += [(min(x + tooth, rx1), ry1 + tooth), (min(x + 2 * tooth, rx1), ry1)]
+            x += 2 * tooth
+        d.polygon(pts + [(rx1, ry1)], fill=PAPER)
+        mono, mono_b = _font("DejaVuSansMono.ttf", 24), _font("DejaVuSansMono-Bold.ttf", 26)
+        cols = 30  # characters across
+        cw = d.textlength("M", font=mono)
+        lx = rx0 + (rx1 - rx0 - cols * cw) / 2
+
+        def row(y, left, right="", font=mono, color=INK):
+            d.text((lx, y), left, font=font, fill=color)
+            if right:
+                d.text((lx + cols * cw - d.textlength(right, font=font), y), right, font=font, fill=color)
+
+        def rule(y):
+            row(y, "-" * cols, color=SUB)
+
+        opened = dt.datetime.fromtimestamp(open_ts, dt.timezone.utc)
+        y = ry0 + 30
+        row(y, "SORRY WE'RE CLOSED".center(cols), font=mono_b); y += 36
+        row(y, "closing receipt".center(cols), color=SUB); y += 40
+        row(y, f"SHOP #{n}", opened.strftime("%d %b %Y").upper()); y += 32
+        row(y, "OPENED", opened.strftime("%H:%M UTC")); y += 32
+        rule(y); y += 32
+        s = lambda k, one, many: f"{r[k]} {one if r[k] == 1 else many}"
+        row(y, "TRADES", str(r["trades"])); y += 32
+        row(y, "  buys / sells", f"{r['buys']} / {r['sells']}", color=SUB); y += 32
+        row(y, "WALLETS", str(r["wallets"])); y += 32
+        row(y, "VOLUME", f"{r['vol'] / 1e18:.4f} ETH"); y += 32
+        row(y, "BURNED", f"{_short(r['burned'] / 1e18)} $CLOSED"); y += 32
+        if r.get("bb_tok"):
+            row(y, "  from buybacks", _short(r["bb_tok"] / 1e18), color=SUB); y += 32
+        hh = dt.datetime.fromtimestamp(happy, dt.timezone.utc).strftime("%H:%M UTC") if happy else "no show"
+        row(y, "HAPPY HOUR", hh); y += 32
+        rule(y); y += 36
+        row(y, "THANK YOU, COME AGAIN".center(cols), font=mono_b); y += 32
+        row(y, "(we don't know when either)".center(cols), color=SUB)
+        # the door sign, stamped on the plate (kept off the receipt so no number is covered)
+        stamp = Image.new("RGBA", (330, 112), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(stamp)
+        sd.rounded_rectangle([4, 4, 326, 108], radius=14, fill=PAPER + (255,), outline=RED + (255,), width=7)
+        sf = _font("DejaVuSans-Bold.ttf", 60)
+        sd.text((165 - sd.textlength("CLOSED", font=sf) / 2, 20), "CLOSED", font=sf, fill=RED + (255,))
+        stamp = stamp.rotate(-7, expand=True, resample=Image.BICUBIC)
+        img.paste(stamp, (x0 - 6, stamp_y), stamp)
+        buf = io.BytesIO()
+        img.save(buf, "PNG", optimize=True)
+        return buf.getvalue()
+    except Exception as e:  # noqa: BLE001
+        log.warning("receipt card failed: %s: %s", type(e).__name__, e)
+        return None
 
 
 class Ringer:
@@ -569,8 +713,9 @@ def step(st, ringer):
             log.info("receipt %s", r)
             nl = (f"Next: Shop #{m['session']} opens {fmt(m['nextOpen'])}." if not m["needsBell"] and m["nextOpen"] > now
                   else "The next opening is being drawn now.")
-            tg, x = receipt_texts(due["n"], r, st.get("last_happy", {}).get(str(due["n"])), nl)
-            announce(tg, x_text=x, st=st)
+            happy = st.get("last_happy", {}).get(str(due["n"]))
+            tg, x = receipt_texts(due["n"], r, happy, nl)
+            announce(tg, x_text=x, st=st, image=receipt_card(due["n"], r, due["open"], happy, nl))
             st["receipt_for"] = due["n"]
             st.pop("receipt_due", None)
         except Exception as e:  # noqa: BLE001
