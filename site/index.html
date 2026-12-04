@@ -896,7 +896,7 @@ function tick(){
     $("plBig").textContent=hms(o-now);
     $("plSub").innerHTML=`${fmtLocal(o)} your time<br>${fmtUTC(o)}`+"<br>Surprise happy hour inside, 0% for 3 minutes";
   }
-  $("bellBtn").hidden=!needsBell;$("bellNote").hidden=!needsBell;
+  const bellUp=needsBell&&(!live||st.needsBell);$("bellBtn").hidden=!bellUp;$("bellNote").hidden=!bellUp;
   $("buyBtn").textContent=open?"Buy now":"Buy $CLOSED";
   $("doorNote").hidden=!(open&&st.note.text);
   if(!live)$("demoFlip").textContent=open?"Turn the lights off":"Turn the lights on";
@@ -1000,6 +1000,15 @@ async function expandSteps(steps,from){
   return out;
 }
 async function waitReceipt(hash){for(let i=0;i<90;i++){const r=await rpc("eth_getTransactionReceipt",[hash]);if(r)return r;await sleep(1000)}throw new Error(`sent, but no receipt yet. Check ${CONFIG.explorer}/tx/${hash} before trying again`)}
+/* dry run on the chain first: if it would fail, nothing is sent and the wallet never sees it */
+async function preflight(from,to,data,value,afterStep){
+  const tx={from,to,data};if(value)tx.value=typeof value==="bigint"?"0x"+value.toString(16):value;
+  for(let t=0;;t++){
+    try{await rpc("eth_call",[tx,"latest"]);return}
+    catch(e){if(afterStep&&t<3){await sleep(1500);continue}
+      throw new Error("this would fail on the chain right now, so nothing was sent")}
+  }
+}
 let busy=false;
 async function act(label,steps,msgEl,after){
   const m=msgEl||$("actMsg");
@@ -1011,6 +1020,7 @@ async function act(label,steps,msgEl,after){
     const list=await expandSteps(steps,from);
     for(let i=0;i<list.length;i++){
       const [to,data,value]=list[i];
+      await preflight(from,to,data,value,i>0);
       m.textContent=list.length>1?`${label}: step ${i+1} of ${list.length}, confirm…`:`${label}: confirm…`;
       const hash=await window.closedWallet.send({to,data,value});
       m.textContent=`${label}: waiting for the chain…`;
@@ -1048,12 +1058,26 @@ $("claimGameBtn").addEventListener("click",async()=>{
   }catch(e){m.textContent="Claim didn't go through: "+((e&&e.message)||e)}
 });
 /* the bell takes two transactions: the first commits to a future block, the second draws the time from it */
+async function bellState(){
+  const r=await rpcBatch([{to:CONFIG.hook,data:SEL.marketStatus},{to:CONFIG.hook,data:SEL.nextOpen}]);
+  if(!r[0]||!r[1])throw new Error("couldn't read the bell. Try again in a moment");
+  return {need:num("0x"+r[0].slice(130,194))===1n,next:Number(num(r[1]))};
+}
+function bellDone(m,b){
+  m.textContent=b.next>nowS()?`The bell has already rung. Next opening: ${fmtLocal(b.next)} your time (${fmtUTC(b.next)}).`
+    :"The bell isn't needed right now.";
+  refresh();
+}
 async function ringFlow(m){
   if(!live){m.textContent="Bell: works once the shop is live.";return}
   const step=[CONFIG.shop||CONFIG.hook,CONFIG.shop?SEL.ringAndTip:SEL.ringBell];
   try{
+    let b=await bellState();if(!b.need)return bellDone(m,b);
     if(num(await call(SEL.drawBlock))===0n){await act("Bell, step 1 of 2",[step],m);if(num(await call(SEL.drawBlock))===0n)return}
-    for(let i=0;i<90&&num(await call(SEL.canReveal))===0n;i++){m.textContent="Bell: waiting for the next block to draw the time…";await sleep(2000)}
+    for(let i=0;i<90&&num(await call(SEL.canReveal))===0n;i++){
+      b=await bellState();if(!b.need)return bellDone(m,b);
+      m.textContent="Bell: waiting for the next block to draw the time…";await sleep(2000)}
+    b=await bellState();if(!b.need)return bellDone(m,b);
     await act("Bell, step 2 of 2",[step],m);
   }catch(e){m.textContent="Bell didn't ring: "+((e&&e.message)||e)}
 }
