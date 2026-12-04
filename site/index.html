@@ -84,6 +84,12 @@ h1{margin:0;font:400 clamp(52px,7.4vw,104px)/.86 "Instrument Sans",sans-serif;le
 .meter i{display:block;height:100%;background:var(--cobalt);width:0}
 .lede{margin:0;max-width:30em;font-size:18px}
 .cal{margin:14px 0 0;font-size:15px;color:var(--sub);max-width:34em}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;padding:0;list-style:none}
+.links a{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 15px;border-radius:40px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font:500 15px/1 "Instrument Sans",sans-serif;text-decoration:none;white-space:nowrap}
+.links a:hover{background:var(--ink);color:var(--paper)}
+.links a:focus-visible{outline:2.5px solid var(--red);outline-offset:3px}
+.links svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.links a.main{border-color:var(--cobalt);color:var(--cobalt)}.links a.main:hover{background:var(--cobalt);color:var(--paper)}
 .cal a{color:var(--cobalt)}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
 .oval{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 34px;border-radius:81px;border:1.75px solid var(--cobalt);background:transparent;color:var(--cobalt);font:400 21px/1 "Instrument Sans",sans-serif;text-decoration:none;cursor:pointer}
@@ -388,7 +394,13 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
       <a class="link" href="#rules">House rules</a>
     </div>
     <p class="cal" id="calRow">Put the next opening in your calendar: <a id="calGoogle" target="_blank" rel="noopener" hidden>Google</a><span id="calSep" hidden> · </span><a href="webcal://sorrywereclosed.xyz/calendar.ics">Apple or Outlook (updates itself)</a> · <a href="/calendar.ics?download=1">.ics file</a></p>
-    <p class="cal">Between openings, holders hang out in the <a href="https://t.me/ClosedRHChat" target="_blank" rel="noopener">holders' chat</a>.</p>
+    <ul class="links" aria-label="Where to find the shop">
+      <li><a class="main" href="https://t.me/ClosedRHChat" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M19 9h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1v2l-3-2h-4"/></svg>Holders' chat</a></li>
+      <li><a href="https://t.me/ClosedRH" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>Opening alerts</a></li>
+      <li><a href="https://x.com/ClosedRH" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1"/></svg>X @ClosedRH</a></li>
+      <li><a href="https://dexscreener.com/robinhood/0x2b80a373a30fbb085778fa898a50a4054f70728279d2f67e1e705ba0ea44aaec" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M4 16l5-6 4 3 7-8"/></svg>Chart</a></li>
+      <li><a href="https://github.com/ClosedRH/sorry-were-closed" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/></svg>Source code</a></li>
+    </ul>
     <p class="note" id="bellNote" hidden>The shop just closed. Anyone can ring the bell to draw the next opening time.</p>
   </div>
 </section>
