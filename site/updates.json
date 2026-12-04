@@ -1,6 +1,29 @@
 [
  {
   "date": "2026-12-04",
+  "title": "Release v1.1.0 on GitHub",
+  "text": "First tagged release of the bot and site: closing receipts, the opening-time calendar, register balances and slippage. The contracts are unchanged since launch.",
+  "link": {
+   "href": "https://github.com/ClosedRH/sorry-were-closed/releases/tag/v1.1.0",
+   "label": "Release notes"
+  }
+ },
+ {
+  "date": "2026-12-04",
+  "title": "Submitted to the Alchemy Dapp Store",
+  "text": "Sent the shop to Alchemy's app directory for Robinhood Chain. They review submissions and publish new listings twice a month."
+ },
+ {
+  "date": "2026-12-04",
+  "title": "Listed for research on HEY",
+  "text": "Claimed our page on HEY Research Lab, which tracks who is building on Robinhood Chain, and asked them to review us. Also added the token and hook contracts to the site footer so anyone can check them.",
+  "link": {
+   "href": "https://heyresearch.xyz/project/sorrywereclosed",
+   "label": "HEY page"
+  }
+ },
+ {
+  "date": "2026-12-04",
   "title": "Listed on DexScreener with full info",
   "text": "Our DexScreener page now shows the logo, banner, website, GitHub, X and Telegram, so the chart is easy to find and check.",
   "link": {
