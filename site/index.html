@@ -401,7 +401,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
       <li><a href="https://dexscreener.com/robinhood/0x2b80a373a30fbb085778fa898a50a4054f70728279d2f67e1e705ba0ea44aaec" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M4 16l5-6 4 3 7-8"/></svg>Chart</a></li>
       <li><a href="https://github.com/ClosedRH/sorry-were-closed" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/></svg>Source code</a></li>
     </ul>
-    <p class="note" id="bellNote" hidden>The shop just closed. Anyone can ring the bell to draw the next opening time.</p>
+    <p class="note" id="bellNote" hidden>The shop just closed. Anyone can ring the bell to draw the next opening time and take the tip jar. You have 3 minutes before the bell bot rings it. It takes two quick confirmations.</p>
   </div>
 </section>
 
@@ -1079,6 +1079,9 @@ async function ringFlow(m){
       m.textContent="Bell: waiting for the next block to draw the time…";await sleep(2000)}
     b=await bellState();if(!b.need)return bellDone(m,b);
     await act("Bell, step 2 of 2",[step],m);
+    b=await bellState();
+    if(b.need&&num(await call(SEL.drawBlock))!==0n)m.textContent="Step 2 came too late (about 25 seconds after step 1 is the limit), so the draw started over. Press Ring the bell again and confirm step 2 quickly.";
+    else if(!b.need)m.textContent=`Bell rung! Next opening: ${fmtLocal(b.next)} your time (${fmtUTC(b.next)}).`;
   }catch(e){m.textContent="Bell didn't ring: "+((e&&e.message)||e)}
 }
 $("ringBtn2").addEventListener("click",()=>ringFlow($("actMsg")));
