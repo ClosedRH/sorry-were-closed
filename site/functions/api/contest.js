@@ -1,5 +1,6 @@
 // /api/contest — entries for the community contests (see /contest/ and /contest.json).
-// GET: is the current contest open, and how many entries so far (no entry details are ever public).
+// GET: is the current contest open, and how many entries so far (only once there are SHOW_FROM or more;
+// no entry details are ever public).
 // POST: one entry. Checked here: the contest window, an X handle, a post link on that same account,
 // optional wallet, a country, a honeypot and a per-visitor rate limit. Stored in KV (binding CONTEST):
 //   e:<contest>:<handle>      the entry (one per handle)
@@ -11,6 +12,8 @@ const JSON_HEADERS = { "content-type": "application/json", "cache-control": "no-
 const HANDLE = /^[A-Za-z0-9_]{1,15}$/;
 const WALLET = /^0x[0-9a-fA-F]{40}$/;
 const RATE_MAX = 5; // entries tried per visitor per hour
+const SHOW_FROM = 5; // the public count stays hidden until there are this many entries (owner, 5 Dec)
+const shown = (n) => (n >= SHOW_FROM ? n : null);
 
 const out = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
 
@@ -53,7 +56,7 @@ export async function onRequestGet(ctx) {
   try {
     const c = await config(ctx);
     const kv = ctx.env.CONTEST;
-    return out({ id: c.id, state: windowState(c), entries: kv ? await countEntries(kv, c.id) : null });
+    return out({ id: c.id, state: windowState(c), entries: kv ? shown(await countEntries(kv, c.id)) : null });
   } catch {
     return out({ error: "Contest info isn't available right now." }, 500);
   }
@@ -106,5 +109,5 @@ export async function onRequestPost(ctx) {
   };
   await kv.put(eKey, JSON.stringify(entry));
   await kv.put(pKey, handle.toLowerCase());
-  return out({ ok: true, entries: await countEntries(kv, c.id) });
+  return out({ ok: true, entries: shown(await countEntries(kv, c.id)) });
 }
