@@ -172,7 +172,8 @@ async function load() {
     $("closes").textContent = fmt(c.closes);
     $("winners").textContent = fmt(c.winners);
     c.steps.forEach((s) => li($("steps"), s));
-    c.prizes.forEach((p, i) => li($("prizes"), `${["1st", "2nd", "3rd", "4th", "5th"][i] || i + 1 + "th"}: ${p}`));
+    if (c.prizeNote) li($("prizes"), c.prizeNote);
+    else c.prizes.forEach((p, i) => li($("prizes"), `${["1st", "2nd", "3rd", "4th", "5th"][i] || i + 1 + "th"}: ${p}`));
     for (const [name, w] of c.criteria) { const tr = document.createElement("tr"); tr.innerHTML = "<td></td><td></td>"; tr.cells[0].textContent = name; tr.cells[1].textContent = w + "%"; $("crit").appendChild(tr); }
     c.rules.forEach((r) => li($("rules"), r));
     if (c.announce) { $("announce").href = c.announce; $("announceWrap").hidden = false; }
