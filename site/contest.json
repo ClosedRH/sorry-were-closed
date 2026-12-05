@@ -1,0 +1,26 @@
+{
+  "id": "c1",
+  "title": "The Closed Sign meme contest",
+  "theme": "Make a meme about the shop being closed. Missed openings, the bell, happy hour, the sign on the door: anything about a shop that's open one random hour a day.",
+  "opens": "2026-12-06T12:00:00Z",
+  "closes": "2026-12-12T23:59:00Z",
+  "winners": "2026-12-14T12:00:00Z",
+  "announce": "",
+  "prizes": ["$25 gift card", "$15 gift card", "$10 gift card"],
+  "criteria": [["Funny", 40], ["On theme", 40], ["Original", 20]],
+  "steps": [
+    "Post your meme on your own X account. Quote our contest post or add $CLOSED.",
+    "Follow @ClosedRH.",
+    "Send us the link below. That's your entry."
+  ],
+  "rules": [
+    "One entry per person. Using several accounts gets every one of them disqualified.",
+    "Your own original work. No price talk, no hate, nothing you don't have the right to post.",
+    "The post must be on the account you enter with, and stay up until winners are announced.",
+    "Judged by the $CLOSED team on the criteria above. Chance plays no part; ties go to the funnier meme.",
+    "No purchase or token holding needed.",
+    "Winners are announced on X and contacted by DM from @ClosedRH only. Claim within 7 days.",
+    "Prizes are digital gift cards for your country. Not open where prohibited or in sanctioned countries. You must be of legal age where you live.",
+    "We never ask for seed phrases, private keys or payments."
+  ]
+}

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contest · Sorry We're Closed</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="The $CLOSED community contest. Make something about a shop that's open one random hour a day, post it on X, enter here. Gift card prizes.">
+<link rel="canonical" href="https://sorrywereclosed.xyz/contest/">
+<meta name="theme-color" content="#1b2440">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sorry We're Closed">
+<meta property="og:title" content="The $CLOSED contest">
+<meta property="og:description" content="Make something about a shop that's open one random hour a day. Post it on X, enter here. Gift card prizes.">
+<meta property="og:url" content="https://sorrywereclosed.xyz/contest/">
+<meta property="og:image" content="https://sorrywereclosed.xyz/og-card-v2.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sorrywereclosed.xyz/og-card-v2.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Instrument+Serif&family=Caveat+Brush&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#f3f4ee;--paper2:#e9eadf;--ink:#231f20;--sub:#5b5657;--cobalt:#245dc5;--red:#f04736;--gold:#feee71}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.5 "Instrument Sans",system-ui,sans-serif}
+a{color:inherit}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,4vw,40px);border-bottom:1px solid var(--ink)}
+.mark{display:flex;align-items:center;gap:12px;text-decoration:none;font:400 22px/1 "Instrument Serif",serif}
+.mark img{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink)}
+header nav a{font-size:15px;color:var(--sub);text-decoration:none;margin-left:18px}
+header nav a:hover{color:var(--ink)}
+main{max-width:1100px;margin:0 auto;padding:clamp(24px,5vw,56px) clamp(16px,4vw,40px) 80px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,64px)}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+.sign{display:inline-block;font:400 22px/1 "Caveat Brush",cursive;color:var(--red);border:2.5px solid var(--red);border-radius:6px;padding:6px 14px;transform:rotate(-2deg);margin:0 0 18px}
+h1{font:400 clamp(40px,6vw,64px)/1.02 "Instrument Serif",serif;letter-spacing:-.01em;margin:0 0 16px}
+.theme{font-size:19px;max-width:34em;margin:0 0 22px}
+.when{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 26px;padding:14px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.when div{font-size:15px;color:var(--sub)}
+.when b{display:block;font-weight:500;color:var(--ink);font-size:17px}
+h2{font:400 26px/1.1 "Instrument Serif",serif;margin:30px 0 10px}
+ol.steps{margin:0;padding-left:1.3em}
+ol.steps li{margin:0 0 8px}
+.prizes{display:flex;gap:10px;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+.prizes li{border:1.5px solid var(--cobalt);color:var(--cobalt);border-radius:40px;padding:6px 16px;font-size:16px}
+.crit{width:100%;border-collapse:collapse;font-size:16px}
+.crit td{padding:6px 0;border-bottom:1px solid var(--paper2)}
+.crit td:last-child{text-align:right;color:var(--sub)}
+ul.rules{margin:0;padding-left:1.2em;font-size:15px;color:var(--sub)}
+ul.rules li{margin:0 0 6px}
+.card{background:#fff;border:1.5px solid var(--ink);border-radius:14px;padding:clamp(18px,3vw,28px);align-self:start;position:sticky;top:20px}
+.card h2{margin-top:0}
+.count{font-size:15px;color:var(--sub);margin:0 0 16px}
+label{display:block;font-weight:500;font-size:15px;margin:14px 0 6px}
+label small{font-weight:400;color:var(--sub)}
+input[type=text],input[type=url],select{width:100%;font:400 17px "Instrument Sans",sans-serif;padding:11px 12px;border:1.5px solid var(--ink);border-radius:8px;background:var(--paper)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.agree{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px;margin-top:16px}
+.agree input{margin-top:4px;width:18px;height:18px}
+.hp{position:absolute;left:-9999px}
+button.send{margin-top:18px;width:100%;min-height:54px;border-radius:60px;border:1.75px solid var(--cobalt);background:var(--cobalt);color:var(--paper);font:500 19px "Instrument Sans",sans-serif;cursor:pointer}
+button.send:disabled{opacity:.5;cursor:default}
+.msg{margin:14px 0 0;font-size:15px;min-height:1.5em}
+.msg.err{color:var(--red)}
+.msg.ok{color:var(--cobalt)}
+.done{text-align:center;padding:10px 0}
+.done p{margin:0 0 10px}
+.x{display:inline-flex;align-items:center;gap:8px;margin:4px 0 0;padding:10px 18px;border-radius:40px;border:1.5px solid var(--ink);text-decoration:none;font-size:15px}
+.x:hover{background:var(--ink);color:var(--paper)}
+footer{border-top:1px solid var(--ink);padding:20px clamp(16px,4vw,40px);font-size:14px;color:var(--sub)}
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="/"><img src="/closed-logo-400.png" alt="">Sorry We're Closed</a>
+  <nav aria-label="Pages"><a href="/">Shop</a><a href="/#play">Play</a><a href="https://x.com/ClosedRH">X</a></nav>
+</header>
+
+<main>
+  <section aria-labelledby="t">
+    <p class="sign" id="stateSign">Contest</p>
+    <h1 id="t">Loading the contest…</h1>
+    <p class="theme" id="theme"></p>
+    <div class="when">
+      <div>Entries open<b id="opens">—</b></div>
+      <div>Entries close<b id="closes">—</b></div>
+      <div>Winners<b id="winners">—</b></div>
+    </div>
+
+    <h2>How to enter</h2>
+    <ol class="steps" id="steps"></ol>
+    <p id="announceWrap" hidden><a class="x" id="announce" href="#" rel="noopener">Open the contest post on X</a></p>
+
+    <h2>Prizes</h2>
+    <ul class="prizes" id="prizes"></ul>
+
+    <h2>How it's judged</h2>
+    <table class="crit"><tbody id="crit"></tbody></table>
+
+    <h2>Rules</h2>
+    <ul class="rules" id="rules"></ul>
+  </section>
+
+  <aside class="card" aria-labelledby="formT">
+    <h2 id="formT">Send your entry</h2>
+    <p class="count" id="count"></p>
+    <form id="f" novalidate>
+      <label for="handle">Your X handle</label>
+      <input type="text" id="handle" name="handle" autocomplete="off" placeholder="@yourname" required>
+      <label for="post">Link to your post</label>
+      <input type="url" id="post" name="post" autocomplete="off" placeholder="https://x.com/yourname/status/…" required>
+      <label for="country">Country <small>(for the right gift card)</small></label>
+      <select id="country" name="country" required>
+        <option value="">Choose…</option>
+      </select>
+      <label for="wallet">Robinhood Chain wallet <small>(optional)</small></label>
+      <input type="text" id="wallet" name="wallet" autocomplete="off" placeholder="0x…">
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="agree"><input type="checkbox" id="agree"> I've read the rules, the post is my own work, and I followed @ClosedRH.</label>
+      <button class="send" type="submit" id="send">Send entry</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </form>
+    <div class="done" id="done" hidden>
+      <p class="sign">Entry received</p>
+      <p>Thanks. We'll judge after entries close and post the winners on X.</p>
+      <p><a class="x" href="/">Back to the shop</a></p>
+    </div>
+  </aside>
+</main>
+
+<footer>Sorry We're Closed ($CLOSED). We only use your entry to judge the contest and send a prize. We never ask for seed phrases, keys or payments.</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+// Gift card countries we can usually serve; sanctioned countries are left out on purpose.
+const COUNTRIES = [["US","United States"],["GB","United Kingdom"],["CA","Canada"],["AU","Australia"],["NZ","New Zealand"],["IE","Ireland"],
+  ["DE","Germany"],["FR","France"],["ES","Spain"],["IT","Italy"],["NL","Netherlands"],["BE","Belgium"],["PT","Portugal"],["AT","Austria"],
+  ["CH","Switzerland"],["SE","Sweden"],["NO","Norway"],["DK","Denmark"],["FI","Finland"],["PL","Poland"],["CZ","Czechia"],["GR","Greece"],
+  ["RO","Romania"],["TR","Türkiye"],["AE","United Arab Emirates"],["SA","Saudi Arabia"],["IL","Israel"],["IN","India"],["PK","Pakistan"],
+  ["BD","Bangladesh"],["ID","Indonesia"],["MY","Malaysia"],["SG","Singapore"],["PH","Philippines"],["TH","Thailand"],["VN","Vietnam"],
+  ["JP","Japan"],["KR","South Korea"],["TW","Taiwan"],["HK","Hong Kong"],["BR","Brazil"],["MX","Mexico"],["AR","Argentina"],["CO","Colombia"],
+  ["CL","Chile"],["PE","Peru"],["NG","Nigeria"],["KE","Kenya"],["GH","Ghana"],["ZA","South Africa"],["EG","Egypt"],["MA","Morocco"],["ZZ","Somewhere else"]];
+const sel = $("country");
+for (const [v, n] of COUNTRIES) { const o = document.createElement("option"); o.value = v; o.textContent = n; sel.appendChild(o); }
+
+const fmt = (iso) => {
+  const d = new Date(iso);
+  const local = d.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  const utc = d.toLocaleString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return `${local} your time · ${utc} UTC`;
+};
+const li = (parent, text) => { const e = document.createElement("li"); e.textContent = text; parent.appendChild(e); };
+
+let state = "soon";
+function setState(s, entries) {
+  state = s;
+  $("stateSign").textContent = s === "open" ? "Open for entries" : s === "closed" ? "Sorry, entries are closed" : "Opening soon";
+  $("send").disabled = s !== "open";
+  if (typeof entries === "number") $("count").textContent = entries === 1 ? "1 entry so far." : `${entries} entries so far.`;
+  if (s === "soon") $("msg").textContent = "Entries open soon. The form unlocks on the date on the left.";
+  if (s === "closed") $("msg").textContent = "This contest is closed. Watch @ClosedRH for the next one.";
+}
+
+async function load() {
+  try {
+    const c = await (await fetch("/contest.json", { cache: "no-store" })).json();
+    document.title = `${c.title} · Sorry We're Closed`;
+    $("t").textContent = c.title;
+    $("theme").textContent = c.theme;
+    $("opens").textContent = fmt(c.opens);
+    $("closes").textContent = fmt(c.closes);
+    $("winners").textContent = fmt(c.winners);
+    c.steps.forEach((s) => li($("steps"), s));
+    c.prizes.forEach((p, i) => li($("prizes"), `${["1st", "2nd", "3rd", "4th", "5th"][i] || i + 1 + "th"}: ${p}`));
+    for (const [name, w] of c.criteria) { const tr = document.createElement("tr"); tr.innerHTML = "<td></td><td></td>"; tr.cells[0].textContent = name; tr.cells[1].textContent = w + "%"; $("crit").appendChild(tr); }
+    c.rules.forEach((r) => li($("rules"), r));
+    if (c.announce) { $("announce").href = c.announce; $("announceWrap").hidden = false; }
+    const now = Date.now();
+    setState(now < Date.parse(c.opens) ? "soon" : now > Date.parse(c.closes) ? "closed" : "open");
+  } catch { $("t").textContent = "The contest page couldn't load. Try again in a moment."; }
+  try { const s = await (await fetch("/api/contest", { cache: "no-store" })).json(); if (s.state) setState(s.state, s.entries); } catch {}
+}
+
+$("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const m = $("msg"); m.className = "msg";
+  if (state !== "open") return;
+  if (!$("agree").checked) { m.className = "msg err"; m.textContent = "Please confirm you've read the rules."; return; }
+  const body = { handle: $("handle").value, post: $("post").value, country: sel.value, wallet: $("wallet").value,
+                 website: $("f").website.value, agree: true };
+  $("send").disabled = true; m.textContent = "Sending…";
+  try {
+    const r = await fetch("/api/contest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok) { $("f").hidden = true; $("done").hidden = false; if (typeof j.entries === "number") setState("open", j.entries); return; }
+    m.className = "msg err"; m.textContent = j.error || "That didn't go through. Try again.";
+  } catch { m.className = "msg err"; m.textContent = "Couldn't reach the shop. Check your connection and try again."; }
+  $("send").disabled = state !== "open";
+});
+load();
+</script>
+</body>
+</html>
